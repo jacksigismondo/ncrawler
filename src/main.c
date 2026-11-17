@@ -17,40 +17,41 @@
 int
 main(int argc, char *argv[])
 {
-	/* NCURSES INIT */
+	/* NCURSES INIT
+	 */
 	initscr();
 	raw();
 	cbreak();
 	keypad(stdscr, TRUE);
 	nonl();
 	noecho();
-	
+
+	/* MAP
+	 */
 	Map *map = malloc(sizeof(Map));
 	read_map(map, "1");
 	int map_follows_player = 0;
-	srand(time(NULL));
-	// FIXME Change to malloc.
+	
+	/* HACK change to malloc */
 	Player player = create_player(0);
-	// HACK
+
+	srand(time(NULL));
+
+	/* HACK */
 	int entities[] = {0, 1, 2};
 	size_t entities_size = sizeof(entities)/sizeof(entities[0]);
 
 	int ch;
+	int iter = 0;
 	while ((ch = getch()) != 'q')
 	{
 		switch (ch)
 		{
 		case KEY_UP:
-			move_player(map, &player, ch);
-			break;
 		case KEY_DOWN:
-			move_player(map, &player, ch);
-			break;
 		case KEY_LEFT:
-			move_player(map, &player, ch);
-			break;
 		case KEY_RIGHT:
-			move_player(map, &player, ch);
+			iter += move_player(map, &player, ch);
 			break;
 		case 'a':
 			arrow_start(1);
@@ -66,13 +67,13 @@ main(int argc, char *argv[])
 		default:
 			break;
 		}
-
-		/* PRINTING */
+		
+		/* PRINTING
+		 */
 		print_environment(map, &player);
 		print_map(map, map_follows_player);
 		print_border_dungeon();
-
-		refresh();
+		/* refresh(); NOTE if printing errors put back*/
 	}
 	endwin();
 	return 0;

@@ -19,13 +19,13 @@ create_player(int difficulty)
 
     if (difficulty == 0)
     {
-	player.hp_max = 100;
-	player.hp = 100;
+		player.hp_max = 100;
+		player.hp = 100;
     }
     else
     {
-	player.hp_max = 85;
-	player.hp = 85;
+		player.hp_max = 85;
+		player.hp = 85;
     }
     return player;
 }
@@ -33,50 +33,57 @@ create_player(int difficulty)
 void
 update_entities_from_map(Map *map, Player *player /* entities */)
 {
-  int map_size = sizeof(map->arr) / sizeof(map->arr[0]);
-  for (int y = 0; y < map_size; ++y)
-    for (int x = 0; x < map_size; ++x)
-      if (map->arr[y][x] == M_PLAYER) {
-        player->y = y;
-        player->x = x;
-      }
+	int map_size = sizeof(map->arr) / sizeof(map->arr[0]);
+	for (int y = 0; y < map_size; ++y)
+		for (int x = 0; x < map_size; ++x)
+			if (map->arr[y][x] == M_PLAYER) {
+				player->y = y;
+				player->x = x;
+			}
 }
 
 int
 move_player(Map *map, Player *player, int keypress)
 {
-    switch (keypress) {
+	int moved = 0;
+	
+    switch (keypress)
+	{
     case KEY_UP:
-	if (map->arr[player->y - 1][player->x] == M_PATH)
-	{
-	    map->arr[player->y][player->x] = M_PATH;
-	    map->arr[player->y - 1][player->x] = M_PLAYER;
-	    player->y -= 1;
-	}
-	break;
+		if (map->arr[player->y - 1][player->x] == M_PATH)
+		{
+			map->arr[player->y][player->x] = M_PATH;
+			map->arr[player->y - 1][player->x] = M_PLAYER;
+			player->y -= 1;
+			moved = 1;
+		}
+		break;
     case KEY_DOWN:
-	if (map->arr[player->y + 1][player->x] == M_PATH)
-	{
-	    map->arr[player->y][player->x] = M_PATH;
-	    map->arr[player->y + 1][player->x] = M_PLAYER;
-	    player->y += 1;
-	}
-	break;
+		if (map->arr[player->y + 1][player->x] == M_PATH)
+		{
+			map->arr[player->y][player->x] = M_PATH;
+			map->arr[player->y + 1][player->x] = M_PLAYER;
+			player->y += 1;
+			moved = 1;
+		}
+		break;
     case KEY_LEFT:
-	// % 4 keeps the number rotation within 0-3 for nesw
-	player->direction = (player->direction + 3) % 4;
-	transpose_map(map, 'l');
-	update_entities_from_map(map, player);
-	break;
+		// % 4 keeps the number rotation within 0-3 for nesw
+		player->direction = (player->direction + 3) % 4;
+		transpose_map(map, 'l');
+		update_entities_from_map(map, player);
+		moved = 1;
+		break;
     case KEY_RIGHT:
-	// % 4 keeps the number rotation within 0-3 for nesw
-	player->direction = (player->direction + 1) % 4;
-	transpose_map(map, 'r');
-	update_entities_from_map(map, player);
-	break;
+		// % 4 keeps the number rotation within 0-3 for nesw
+		player->direction = (player->direction + 1) % 4;
+		transpose_map(map, 'r');
+		update_entities_from_map(map, player);
+		moved = 1;
+		break;
     }
     reveal_map(player->y, player->x, 2, map);
-    return 1;
+    return moved;
 }
 
 void
@@ -100,20 +107,20 @@ print_environment(Map *map, Player *player)
     {
         print_graphic(3, 8, "wall-face");
 
-	if (map->arr[player->y][player->x - 1] == M_EMPTY)
-	{
+		if (map->arr[player->y][player->x - 1] == M_EMPTY)
+		{
             print_graphic(1, 2, "wall-left-1");
             l_arrow = 0;
         }
-	else if (map->arr[player->y - 1][player->x - 1] == M_EMPTY)
+		else if (map->arr[player->y - 1][player->x - 1] == M_EMPTY)
             print_graphic(3, 2, "wall-face-left");
 
-	if (map->arr[player->y][player->x + 1] == M_EMPTY)
-	{
+		if (map->arr[player->y][player->x + 1] == M_EMPTY)
+		{
             print_graphic(1, 68, "wall-right-1");
             r_arrow = 0;
         }
-	else if (map->arr[player->y - 1][player->x + 1] == M_EMPTY)
+		else if (map->arr[player->y - 1][player->x + 1] == M_EMPTY)
             print_graphic(3, 68, "wall-face-right");
 
         if (l_arrow == 1)
@@ -124,11 +131,11 @@ print_environment(Map *map, Player *player)
         return;
     }
     else if (player->y - 2 >= 0
-	    && map->arr[player->y - 2][player->x] == M_EMPTY)
+			 && map->arr[player->y - 2][player->x] == M_EMPTY)
         w = 1;
 
     else if (player->y - 3 >= 0
-	    && map->arr[player->y - 3][player->x] == M_EMPTY)
+			 && map->arr[player->y - 3][player->x] == M_EMPTY)
         print_graphic(8, 25, "wall-face-fore");
 
     print_graphic(20, 35, "arrow-direction-up");
@@ -141,8 +148,8 @@ print_environment(Map *map, Player *player)
 	    print_graphic(8, 2, "wall-face-left-fore");
 	    
     else if (player->y - 3 >= 0
-            && map->arr[player->y - 3][player->x - 1] == M_EMPTY
-            && map->arr[player->y - 2][player->x - 1] == M_EMPTY)
+			 && map->arr[player->y - 3][player->x - 1] == M_EMPTY
+			 && map->arr[player->y - 2][player->x - 1] == M_EMPTY)
     {
         print_graphic(6, 21, "wall-left-fore");
         wlf = 1;
@@ -166,12 +173,12 @@ print_environment(Map *map, Player *player)
     int wrf = 0;
 
     if (player->y - 3 >= 0 && map->arr[player->y - 3][player->x + 1] == M_EMPTY
-       && map->arr[player->y - 2][player->x + 1] != M_EMPTY)
+		&& map->arr[player->y - 2][player->x + 1] != M_EMPTY)
 	    print_graphic(8, 50, "wall-face-right-fore");
 
     else if (player->y - 3 >= 0
-            && map->arr[player->y - 3][player->x + 1] == M_EMPTY
-            && map->arr[player->y - 2][player->x + 1] == M_EMPTY)
+			 && map->arr[player->y - 3][player->x + 1] == M_EMPTY
+			 && map->arr[player->y - 2][player->x + 1] == M_EMPTY)
     {
         print_graphic(6, 50, "wall-right-fore");
         wrf = 1;
