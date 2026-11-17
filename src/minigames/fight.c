@@ -14,7 +14,7 @@
 int placements = 1;
 
 void
-FightStart(int difficulty, int entities[], size_t entities_size)
+fight_start(int difficulty, int entities[], size_t entities_size)
 {
 	halfdelay(1); // NOTE
 
@@ -72,8 +72,8 @@ FightStart(int difficulty, int entities[], size_t entities_size)
 	for (;;)
 	{
 		erase();
-		PrintBorder();
-		PrintGraphic(fighter.y, fighter.x, fighter.graphic);
+		print_border();
+		print_graphic(fighter.y, fighter.x, fighter.graphic);
 
 		/* TODO delete */
 		mvaddch(fighter.weapon.y_upper_bound, fighter.weapon.x_upper_bound, '$');
@@ -88,7 +88,7 @@ FightStart(int difficulty, int entities[], size_t entities_size)
 			switch(enemies[i].name)
 			{
 			case E_SKULL:
-				UpdateSkull(&enemies[i], &fighter);
+				update_skull(&enemies[i], &fighter);
 				break;
 			default:
 				break;
@@ -99,11 +99,11 @@ FightStart(int difficulty, int entities[], size_t entities_size)
 		{
 			/* NOTE originally right before fighter.timeout -= 1
 			 * if a problem try putting it back */
-			AttackInDirection(&fighter, ch);
+			attack_in_direction(&fighter, ch);
 			
 			if (fighter.weapon.category == W_CONTROLLABLE)
 			{
-				PrintGraphic(fighter.weapon.y_lower_bound, fighter.weapon.x_lower_bound, "fight/spell");
+				print_graphic(fighter.weapon.y_lower_bound, fighter.weapon.x_lower_bound, "fight/spell");
 				if ((ch = getch()) == -1)
 					ch = condir;
 				else
@@ -135,7 +135,7 @@ FightStart(int difficulty, int entities[], size_t entities_size)
 		case KEY_LEFT:
 			if (chprev == ' ')
 			{
-				AttackInDirection(&fighter, ch);
+				attack_in_direction(&fighter, ch);
 				chprev = ch; // Bypass 'if (chprev != ' ') { chprev = ch; }'
 				break;
 			}
@@ -148,7 +148,7 @@ FightStart(int difficulty, int entities[], size_t entities_size)
 		case KEY_RIGHT:
 			if (chprev == ' ')
 			{
-				AttackInDirection(&fighter, ch);
+				attack_in_direction(&fighter, ch);
 				chprev = ch; // Bypass 'if (chprev != ' ') { chprev = ch; };
 				break;
 			}
@@ -162,7 +162,7 @@ FightStart(int difficulty, int entities[], size_t entities_size)
 		case KEY_DOWN:
 			if (chprev == ' ')
 			{
-				AttackInDirection(&fighter, ch);
+				attack_in_direction(&fighter, ch);
 				chprev = ch; // Bypass 'if (chprev != ' ') { chprev = ch; }'
 				break;
 			}
@@ -175,7 +175,7 @@ FightStart(int difficulty, int entities[], size_t entities_size)
 		case KEY_UP:
 			if (chprev == ' ')
 			{
-				AttackInDirection(&fighter, ch);
+				attack_in_direction(&fighter, ch);
 				chprev = ch; // Bypass 'if (chprev != ' ') { chprev = ch; }'
 				break;
 			}
@@ -195,7 +195,7 @@ FightStart(int difficulty, int entities[], size_t entities_size)
 }
 
 void
-AttackInDirection(Fighter *fighter, int direction)
+attack_in_direction(Fighter *fighter, int direction)
 { // TODO go through and check for enemies
 	/* TODO controllable projectile attack */
 
@@ -241,7 +241,7 @@ AttackInDirection(Fighter *fighter, int direction)
 			fighter->weapon.x_upper_bound = fighter->x + (f_width / 2) + w_width;
 			fighter->weapon.x_lower_bound = fighter->x + (f_width / 2);
 
-			PrintGraphic(fighter->y - w_height, fighter->x + (f_width / 2), graphic_path);
+			print_graphic(fighter->y - w_height, fighter->x + (f_width / 2), graphic_path);
 			break;
 			
 		case KEY_DOWN:
@@ -254,7 +254,7 @@ AttackInDirection(Fighter *fighter, int direction)
 			fighter->weapon.x_upper_bound = fighter->x + (f_width / 2) + w_width;
 			fighter->weapon.x_lower_bound = fighter->x + (f_width / 2);
 
-			PrintGraphic(fighter->y + f_height, fighter->x + (f_width / 2), graphic_path);
+			print_graphic(fighter->y + f_height, fighter->x + (f_width / 2), graphic_path);
 			break;
 			
 		case KEY_LEFT:
@@ -267,7 +267,7 @@ AttackInDirection(Fighter *fighter, int direction)
 			fighter->weapon.x_upper_bound = fighter->x;
 			fighter->weapon.x_lower_bound = fighter->x - w_width;
 
-			PrintGraphic(fighter->y + (f_height / 2), fighter->x - w_width, graphic_path);
+			print_graphic(fighter->y + (f_height / 2), fighter->x - w_width, graphic_path);
 			break;
 			
 		case KEY_RIGHT:
@@ -280,14 +280,13 @@ AttackInDirection(Fighter *fighter, int direction)
 			fighter->weapon.x_upper_bound = fighter->x + f_width + w_width;
 			fighter->weapon.x_lower_bound = fighter->x + f_width;
 
-			PrintGraphic(fighter->y + (f_height / 2), fighter->x + f_width, graphic_path);
+			print_graphic(fighter->y + (f_height / 2), fighter->x + f_width, graphic_path);
 			break;
 		}
 		break;
 		
 	case W_CONTROLLABLE:
-		/*
-		 * a little spell you can move around after casting
+		/* a little spell you can move around after casting
 		 * continues in whatever current direction you're pressing
 		 * ends when you hit an enemy or reach the screen boundary
 		 * printing is done in the main loop function
@@ -379,7 +378,7 @@ AttackInDirection(Fighter *fighter, int direction)
 }
 
 void
-UpdateSkull(Enemy *skull, Fighter *fighter) // TODO fix the directions
+update_skull(Enemy *skull, Fighter *fighter) // TODO fix the directions
 {
 	if (!skull->alive)
 		return;
@@ -389,7 +388,7 @@ UpdateSkull(Enemy *skull, Fighter *fighter) // TODO fix the directions
 	{
 		// Print an exclamation mark warning every other frame.
 		if (skull->x >= 120 && (skull->x % 3 == 0))
-			PrintGraphic(skull->y, 110, "fight/exclamation");
+			print_graphic(skull->y, 110, "fight/exclamation");
 
 		skull->x -= 2;
 	}
@@ -397,12 +396,12 @@ UpdateSkull(Enemy *skull, Fighter *fighter) // TODO fix the directions
 	else
 	{
 		if (skull->x <= 0 && (skull->x % 3 == 0))
-			PrintGraphic(skull->y, 5, "fight/exclamation");
+			print_graphic(skull->y, 5, "fight/exclamation");
 
 		skull->x += 2;
 	}
 	if (skull->x < 120) // NOTE
-		PrintGraphic(skull->y, skull->x, skull->graphic);
+		print_graphic(skull->y, skull->x, skull->graphic);
 
 	/* Check if your attack connects to kill the enemy */
 	int s_height, s_width;
@@ -427,15 +426,15 @@ void
 print_placements(int fighter_position)
 {
 	if (fighter_position != 0)
-		PrintGraphic(15, 30, "fight/placement");
+		print_graphic(15, 30, "fight/placement");
 	if (fighter_position != 1)
-		PrintGraphic(15, 30*2, "fight/placement");
+		print_graphic(15, 30*2, "fight/placement");
 	if (fighter_position != 2)
-		PrintGraphic(15, 30*3, "fight/placement");
+		print_graphic(15, 30*3, "fight/placement");
 	if (fighter_position != 3)
-		PrintGraphic(15*2+3, 30, "fight/placement");
+		print_graphic(15*2+3, 30, "fight/placement");
 	if (fighter_position != 4)
-		PrintGraphic(15*2+3, 30*2, "fight/placement");
+		print_graphic(15*2+3, 30*2, "fight/placement");
 	if (fighter_position != 5)
-		PrintGraphic(15*2+3, 30*3, "fight/placement");
+		print_graphic(15*2+3, 30*3, "fight/placement");
 }

@@ -5,7 +5,7 @@
 #include "map.h"
 
 void
-TransposeMap(Map *map, char direction)
+transpose_map(Map *map, char direction)
 {
     int new_arr[20][20];
     int new_revealed[20][20];
@@ -50,7 +50,7 @@ TransposeMap(Map *map, char direction)
 }
 
 void
-EmptyMap(Map *map)
+empty_map(Map *map)
 {
     for (int i = 0; i < (sizeof(map->arr) / sizeof(map->arr[0])); ++i)
 		for (int j = 0; j < (sizeof(map->arr) / sizeof(map->arr[0])); ++j)
@@ -58,7 +58,7 @@ EmptyMap(Map *map)
 }
 
 void
-ReadMap(Map *map, char *file_name)
+read_map(Map *map, char *file_name)
 {
     map->direction = 0;
     map->name = file_name;
@@ -102,7 +102,7 @@ ReadMap(Map *map, char *file_name)
 }
 
 void
-RevealMap(int y, int x, int reveal_size, Map *map)
+reveal_map(int y, int x, int reveal_size, Map *map)
 {
     // Peep the array for how much we can reveal x-wise.
     int leftward_bound = (reveal_size < x) ? (x - reveal_size) : 0;
@@ -117,20 +117,21 @@ RevealMap(int y, int x, int reveal_size, Map *map)
 }
 
 void
-PrintAtMap(int y, int x, char c)
+print_at_map(int y, int x, char c)
 {
     mvaddch(2 + y, 78 + x, c);
     return;
 }
 
-void PrintMap(Map *map, int map_follows_player)
+void print_map(Map *map, int map_follows_player)
 {
     // Transpose the map, print it, then transpose back
     // if this option is enabled
     int original_direction = map->direction;
     if (map_follows_player == 0)
 		while (map->direction != 0)
-			TransposeMap(map, 'l');
+			transpose_map(map, 'l');
+	
     // Move cursor to the start of the map's location
     int y = 2;
     int x = 78;
@@ -197,5 +198,5 @@ void PrintMap(Map *map, int map_follows_player)
     // Transpose back to original if map_follows_player = 1
     if (map_follows_player == 0)
 		while (map->direction != original_direction)
-			TransposeMap(map, 'l');
+			transpose_map(map, 'l');
 }

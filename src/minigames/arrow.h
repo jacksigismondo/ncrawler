@@ -17,9 +17,18 @@ typedef struct Arrow {
 } Arrow;
 
 struct runner
-CreateRunner(int hp);
+create_runner(int hp);
+
+Arrow
+create_arrow(int delay, int location);
 
 void
-ArrowStart(int difficulty);
+reset_arrow(Arrow *arrow, int difficulty);
+
+int
+check_arrow(Arrow *arrow, struct runner *runner);
+
+void
+arrow_start(int difficulty);
 
 #endif // ARROW_H

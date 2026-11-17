@@ -4,7 +4,7 @@
 #include "graphics.h"
 
 void
-PrintGraphic(int y, int x, char *file_name)
+print_graphic(int y, int x, char *file_name)
 {
     int init_x = x;
 
@@ -69,7 +69,7 @@ get_graphic_sizes(int *height, int *width, char *file_name)
 }
 
 void
-PrintBorderDungeon()
+print_border_dungeon()
 {
     for (int x = 0; x < 120; ++x) {
 		// Top bar
@@ -120,7 +120,7 @@ PrintBorderDungeon()
 }
 
 void
-PrintBorder()
+print_border()
 {
     for (int x = 0; x < 120; ++x)
     {

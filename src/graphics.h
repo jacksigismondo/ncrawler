@@ -5,7 +5,7 @@
 // NEEDS TO USE MVADDCH!
 // Why?: It enables printing outside of the current frame.
 void
-PrintGraphic(int y, int x, char *filename);
+print_graphic(int y, int x, char *filename);
 /* Feed ideally a 2x2 array of ints and a graphic
  * and populate their values */
 void
@@ -13,10 +13,10 @@ get_graphic_sizes(int *height, int *width, char *file_name);
 
 // Outlay the regular dungeon pov boundaries.
 void
-PrintBorderDungeon();
+print_border_dungeon();
 
 // Outlay the most basic game container.
 void
-PrintBorder();
+print_border();
 
 #endif // GRAPHICS_H

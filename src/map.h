@@ -30,33 +30,29 @@ typedef enum MapCode
 
 // Really can get rid of this after I understand it
 void
-EmptyMap(Map *map);
-
-// Take a map, empty it and fill it to a size roughly based on "multiplier"
-void
-GenerateMap(Map *map, int multiplier);
+empty_map(Map *map);
 
 // Take a map and print it's arr
 void
-PrintMap(Map *map, int map_follows_player);
+print_map(Map *map, int map_follows_player);
 
 void
-PrintAtMap(int y, int x, char c);
+print_at_map(int y, int x, char c);
 
 // Take a text file and convert it into a map layout
 // 19x19 grid of enums i.e. (0 to whatever)
 void
-ReadMap(Map *map, char *file_name);
+read_map(Map *map, char *file_name);
 
 // Take a char and print it on a map coord
 void
-PrintAtMap(int y, int x, char c);
+print_at_map(int y, int x, char c);
 
 // Take a direction ('l'/'r') and return a new transposed map // TODO
 void
-TransposeMap(Map *map, char direction);
+transpose_map(Map *map, char direction);
 
 void
-RevealMap(int y, int x, int reveal_size, Map *map);
+reveal_map(int y, int x, int reveal_size, Map *map);
 
 #endif // MAP_H

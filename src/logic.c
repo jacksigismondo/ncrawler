@@ -10,7 +10,7 @@ int entity_count = 0;
 
 // TODO Change to use malloc like map.
 Player
-CreatePlayer(int difficulty)
+create_player(int difficulty)
 {
     Player player;
     player.y = 8; // FIXME
@@ -31,7 +31,7 @@ CreatePlayer(int difficulty)
 }
 
 void
-UpdateEntitiesFromMap(Map *map, Player *player /* entities */)
+update_entities_from_map(Map *map, Player *player /* entities */)
 {
   int map_size = sizeof(map->arr) / sizeof(map->arr[0]);
   for (int y = 0; y < map_size; ++y)
@@ -43,7 +43,7 @@ UpdateEntitiesFromMap(Map *map, Player *player /* entities */)
 }
 
 int
-MovePlayer(Map *map, Player *player, int keypress)
+move_player(Map *map, Player *player, int keypress)
 {
     switch (keypress) {
     case KEY_UP:
@@ -65,22 +65,22 @@ MovePlayer(Map *map, Player *player, int keypress)
     case KEY_LEFT:
 	// % 4 keeps the number rotation within 0-3 for nesw
 	player->direction = (player->direction + 3) % 4;
-	TransposeMap(map, 'l');
-	UpdateEntitiesFromMap(map, player);
+	transpose_map(map, 'l');
+	update_entities_from_map(map, player);
 	break;
     case KEY_RIGHT:
 	// % 4 keeps the number rotation within 0-3 for nesw
 	player->direction = (player->direction + 1) % 4;
-	TransposeMap(map, 'r');
-	UpdateEntitiesFromMap(map, player);
+	transpose_map(map, 'r');
+	update_entities_from_map(map, player);
 	break;
     }
-    RevealMap(player->y, player->x, 2, map);
+    reveal_map(player->y, player->x, 2, map);
     return 1;
 }
 
 void
-PrintEnvironment(Map *map, Player *player)
+print_environment(Map *map, Player *player)
 {
     // this is straight spaghetti nonsense and was accomplished basically by
     // walking through the program and trial n error. ideally it would be done
@@ -98,28 +98,28 @@ PrintEnvironment(Map *map, Player *player)
 
     if (map->arr[player->y - 1][player->x] == M_EMPTY)
     {
-        PrintGraphic(3, 8, "wall-face");
+        print_graphic(3, 8, "wall-face");
 
 	if (map->arr[player->y][player->x - 1] == M_EMPTY)
 	{
-            PrintGraphic(1, 2, "wall-left-1");
+            print_graphic(1, 2, "wall-left-1");
             l_arrow = 0;
         }
 	else if (map->arr[player->y - 1][player->x - 1] == M_EMPTY)
-            PrintGraphic(3, 2, "wall-face-left");
+            print_graphic(3, 2, "wall-face-left");
 
 	if (map->arr[player->y][player->x + 1] == M_EMPTY)
 	{
-            PrintGraphic(1, 68, "wall-right-1");
+            print_graphic(1, 68, "wall-right-1");
             r_arrow = 0;
         }
 	else if (map->arr[player->y - 1][player->x + 1] == M_EMPTY)
-            PrintGraphic(3, 68, "wall-face-right");
+            print_graphic(3, 68, "wall-face-right");
 
         if (l_arrow == 1)
-            PrintGraphic(23, 4, "arrow-direction-left");
+            print_graphic(23, 4, "arrow-direction-left");
         if (r_arrow == 1)
-            PrintGraphic(23, 64, "arrow-direction-right");
+            print_graphic(23, 64, "arrow-direction-right");
 
         return;
     }
@@ -129,36 +129,36 @@ PrintEnvironment(Map *map, Player *player)
 
     else if (player->y - 3 >= 0
 	    && map->arr[player->y - 3][player->x] == M_EMPTY)
-        PrintGraphic(8, 25, "wall-face-fore");
+        print_graphic(8, 25, "wall-face-fore");
 
-    PrintGraphic(20, 35, "arrow-direction-up");
+    print_graphic(20, 35, "arrow-direction-up");
 
     // LEFT SIDE
     int wlf = 0;
 
     if (player->y - 3 >= 0 && map->arr[player->y - 3][player->x - 1] == M_EMPTY
         && map->arr[player->y - 2][player->x - 1] != M_EMPTY)
-	    PrintGraphic(8, 2, "wall-face-left-fore");
+	    print_graphic(8, 2, "wall-face-left-fore");
 	    
     else if (player->y - 3 >= 0
             && map->arr[player->y - 3][player->x - 1] == M_EMPTY
             && map->arr[player->y - 2][player->x - 1] == M_EMPTY)
     {
-        PrintGraphic(6, 21, "wall-left-fore");
+        print_graphic(6, 21, "wall-left-fore");
         wlf = 1;
     }
     
     if (map->arr[player->y - 1][player->x - 1] == M_EMPTY)
     {
-        PrintGraphic(3, 2, "wall-left-2");
+        print_graphic(3, 2, "wall-left-2");
         if (map->arr[player->y - 2][player->x - 1] == M_EMPTY)
-            PrintGraphic(6, 21, "wall-left-fore");
+            print_graphic(6, 21, "wall-left-fore");
     }
     
     else if (wlf)
-        PrintGraphic(6, 2, "wall-left-corner");
+        print_graphic(6, 2, "wall-left-corner");
     if (map->arr[player->y][player->x - 1] == M_EMPTY)
-        PrintGraphic(1, 2, "wall-left-1");
+        print_graphic(1, 2, "wall-left-1");
 
     // END OF LEFT SIDE
 
@@ -167,34 +167,34 @@ PrintEnvironment(Map *map, Player *player)
 
     if (player->y - 3 >= 0 && map->arr[player->y - 3][player->x + 1] == M_EMPTY
        && map->arr[player->y - 2][player->x + 1] != M_EMPTY)
-	    PrintGraphic(8, 50, "wall-face-right-fore");
+	    print_graphic(8, 50, "wall-face-right-fore");
 
     else if (player->y - 3 >= 0
             && map->arr[player->y - 3][player->x + 1] == M_EMPTY
             && map->arr[player->y - 2][player->x + 1] == M_EMPTY)
     {
-        PrintGraphic(6, 50, "wall-right-fore");
+        print_graphic(6, 50, "wall-right-fore");
         wrf = 1;
     }
 
     if (map->arr[player->y - 1][player->x + 1] == M_EMPTY)
     {
-        PrintGraphic(3, 56, "wall-right-2");
+        print_graphic(3, 56, "wall-right-2");
         if (map->arr[player->y - 2][player->x + 1] == M_EMPTY)
-            PrintGraphic(6, 50, "wall-right-fore");
+            print_graphic(6, 50, "wall-right-fore");
     }
 
     else if (wrf)
-        PrintGraphic(6, 56, "wall-right-corner");
+        print_graphic(6, 56, "wall-right-corner");
     if (map->arr[player->y][player->x + 1] == M_EMPTY)
-        PrintGraphic(1, 68, "wall-right-1");
+        print_graphic(1, 68, "wall-right-1");
 
     // END OF RIGHT SIDE
 
     if (w)
-        PrintGraphic(6, 20, "wall");
+        print_graphic(6, 20, "wall");
     if (map->arr[player->y][player->x - 1] != M_EMPTY)
-        PrintGraphic(23, 4, "arrow-direction-left");
+        print_graphic(23, 4, "arrow-direction-left");
     if (map->arr[player->y][player->x + 1] != M_EMPTY)
-        PrintGraphic(23, 64, "arrow-direction-right");
+        print_graphic(23, 64, "arrow-direction-right");
 }

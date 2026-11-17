@@ -6,7 +6,7 @@
 enum weapons
 {
 	W_SWORD, W_CONTROLLABLE
-};	
+};
 
 struct weapon
 {
@@ -52,15 +52,15 @@ typedef struct Enemy // FIXME
 } Enemy;
 
 void
-FightStart(int difficulty, int entities[], size_t entities_size);
+fight_start(int difficulty, int entities[], size_t entities_size);
 
 // Swing your fighter's weapon, kill monsters and enact a swing timeout
 void
-AttackInDirection(Fighter *fighter, int direction);
+attack_in_direction(Fighter *fighter, int direction);
 
 // Loop logic for skull enemy
 void
-UpdateSkull(Enemy *skull, Fighter *fighter);
+update_skull(Enemy *skull, Fighter *fighter);
 
 /* Print possible fighter positions for a visual aid */
 void

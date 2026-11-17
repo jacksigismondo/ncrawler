@@ -57,15 +57,15 @@ typedef struct key // TODO remove
 } Key;
 
 Player
-CreatePlayer(int difficulty);
+create_player(int difficulty);
 
 void
-UpdateEntitiesFromMap(Map *map, Player *player /* entities */);
+update_entities_from_map(Map *map, Player *player /* entities */);
 
 int
-MovePlayer(Map *map, Player *player, int keypress);
+move_player(Map *map, Player *player, int keypress);
 
 void
-PrintEnvironment(Map *map, Player *player);
+print_environment(Map *map, Player *player);
 
 #endif // LOGIC_H
