@@ -65,6 +65,7 @@ main(int argc, char *argv[])
 			break;
 		}
 		PrintEnvironment(map, &player);
+		PrintMap(map, map_follows_player);
 		PrintBorderDungeon();
 
 		refresh();

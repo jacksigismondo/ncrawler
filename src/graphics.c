@@ -7,28 +7,31 @@ void
 PrintGraphic(int y, int x, char *file_name)
 {
     int init_x = x;
-    // Sandwich file_name with the folder and .txt
-    char file_path[200] = "graphics/";
-    strcat(file_path, file_name);
-    strcat(file_path, ".txt");
-    // Check for typos/errors.
+
+    /* I could use strcat but I'm just getting in the habit
+	 * of using this method because it's safer
+	 */
+	char file_path[200] = "graphics/";
+	snprintf(file_path + strlen(file_path), sizeof(file_path) - strlen(file_path), "%s", file_name);
+	snprintf(file_path + strlen(file_path), sizeof(file_path) - strlen(file_path), "%s", ".txt");
+
     FILE *file_ptr = fopen(file_path, "r");
     if (file_ptr == NULL)
     {
-	printf("Error: Could not find file");
-	return;
+		printf("Error: Could not find file");
+		return;
     }
     // Read the file char by char.
     int ch; // NOTE This is an int to handle EOF.
     while ((ch = fgetc(file_ptr)) != EOF)
     {
-	if (ch == '\n')
-	{
-	    x = init_x;
-	    y += 1;
-	}
-	else
-	    mvaddch(y, x++, ch);
+		if (ch == '\n')
+		{
+			x = init_x;
+			y += 1;
+		}
+		else
+			mvaddch(y, x++, ch);
     }
     fclose(file_ptr);
 }
@@ -69,48 +72,48 @@ void
 PrintBorderDungeon()
 {
     for (int x = 0; x < 120; ++x) {
-	// Top bar
-	mvaddch(0, x, '|');
-	// Middle bar
-	mvaddch(28, x, '|');
-	// Bottom bar
-	mvaddch(50, x, '|');
+		// Top bar
+		mvaddch(0, x, '|');
+		// Middle bar
+		mvaddch(28, x, '|');
+		// Bottom bar
+		mvaddch(50, x, '|');
 
-	// Advance the cursor.
-	x += 1;
+		// Advance the cursor.
+		x += 1;
 
-	// Top bar
-	mvaddch(0, x, '-');
-	// Middle bar
-	mvaddch(28, x, '-');
-	// Bottom bar
-	mvaddch(50, x, '-');
+		// Top bar
+		mvaddch(0, x, '-');
+		// Middle bar
+		mvaddch(28, x, '-');
+		// Bottom bar
+		mvaddch(50, x, '-');
     }
 
     for (int y = 1; y < 51; ++y)
     {
-	// Left bar
-	mvaddch(y, 0, '-');
-	mvaddch(y, 1, '|');
-	// Middle bar
-	mvaddch(y, 75, '|');
-	mvaddch(y, 76, '-');
-	// Right bar
-	mvaddch(y, 119, '|');
-	mvaddch(y, 120, '-');
+		// Left bar
+		mvaddch(y, 0, '-');
+		mvaddch(y, 1, '|');
+		// Middle bar
+		mvaddch(y, 75, '|');
+		mvaddch(y, 76, '-');
+		// Right bar
+		mvaddch(y, 119, '|');
+		mvaddch(y, 120, '-');
 
-	// Advance the cursor.
-	y += 1;
+		// Advance the cursor.
+		y += 1;
 
-	// Left bar
-	mvaddch(y, 0, '|');
-	mvaddch(y, 1, '-');
-	// Middle bar
-	mvaddch(y, 75, '-');
-	mvaddch(y, 76, '|');
-	// Right bar
-	mvaddch(y, 119, '-');
-	mvaddch(y, 120, '|');
+		// Left bar
+		mvaddch(y, 0, '|');
+		mvaddch(y, 1, '-');
+		// Middle bar
+		mvaddch(y, 75, '-');
+		mvaddch(y, 76, '|');
+		// Right bar
+		mvaddch(y, 119, '-');
+		mvaddch(y, 120, '|');
     }
     // -.-
     mvaddch(0, 120, '|');
@@ -121,37 +124,37 @@ PrintBorder()
 {
     for (int x = 0; x < 120; ++x)
     {
-	// Top bar
-	mvaddch(0, x, '|');
-	// Bottom bar
-	mvaddch(50, x, '|');
+		// Top bar
+		mvaddch(0, x, '|');
+		// Bottom bar
+		mvaddch(50, x, '|');
 
-	// Advance the cursor
-	x += 1;
+		// Advance the cursor
+		x += 1;
 
-	// Top bar
-	mvaddch(0, x, '-');
-	// Bottom bar
-	mvaddch(50, x, '-');
+		// Top bar
+		mvaddch(0, x, '-');
+		// Bottom bar
+		mvaddch(50, x, '-');
     }
     for (int y = 1; y < 51; ++y)
     {
-	// Left bar
-	mvaddch(y, 0, '-');
-	mvaddch(y, 1, '|');
-	// Right bar
-	mvaddch(y, 119, '|');
-	mvaddch(y, 120, '-');
+		// Left bar
+		mvaddch(y, 0, '-');
+		mvaddch(y, 1, '|');
+		// Right bar
+		mvaddch(y, 119, '|');
+		mvaddch(y, 120, '-');
 	
-	// Advance the cursor.
-	y += 1;
+		// Advance the cursor.
+		y += 1;
 	
-	// Left bar
-	mvaddch(y, 0, '|');
-	mvaddch(y, 1, '-');
-	// Right bar
-	mvaddch(y, 119, '-');
-	mvaddch(y, 120, '|');
+		// Left bar
+		mvaddch(y, 0, '|');
+		mvaddch(y, 1, '-');
+		// Right bar
+		mvaddch(y, 119, '-');
+		mvaddch(y, 120, '|');
     }
     // -.-
     mvaddch(0, 120, '|');

@@ -14,7 +14,7 @@ TransposeMap(Map *map, char direction)
     int turns;
     switch (direction)
     {
-	// Using the same logic as player direction.
+		// Using the same logic as player direction.
 	case 'l':
 	    turns = 1;
 	    map->direction = (map->direction + 1) % 4;
@@ -33,19 +33,19 @@ TransposeMap(Map *map, char direction)
     // Transcribe the map array matrix.
     while (turns != 0)
     {
-	memcpy(new_arr, map->arr, 20 * 20 * sizeof(int));
-	memcpy(new_revealed, map->revealed, 20 * 20 * sizeof(int));
+		memcpy(new_arr, map->arr, 20 * 20 * sizeof(int));
+		memcpy(new_revealed, map->revealed, 20 * 20 * sizeof(int));
 	
-	for (int i = 0; i < map_size; ++i)
-	{
-	    for (int j = 0; j < map_size; ++j)
-	    {
-		// y = 19 - x and x = y
-		map->arr[i][j] = new_arr[19 - j][i];
-		map->revealed[i][j] = new_revealed[19 - j][i];
-	    }
-	}
-	turns -= 1;
+		for (int i = 0; i < map_size; ++i)
+		{
+			for (int j = 0; j < map_size; ++j)
+			{
+				// y = 19 - x and x = y
+				map->arr[i][j] = new_arr[19 - j][i];
+				map->revealed[i][j] = new_revealed[19 - j][i];
+			}
+		}
+		turns -= 1;
     }
 }
 
@@ -53,8 +53,8 @@ void
 EmptyMap(Map *map)
 {
     for (int i = 0; i < (sizeof(map->arr) / sizeof(map->arr[0])); ++i)
-	for (int j = 0; j < (sizeof(map->arr) / sizeof(map->arr[0])); ++j)
-	    map->arr[i][j] = M_EMPTY;
+		for (int j = 0; j < (sizeof(map->arr) / sizeof(map->arr[0])); ++j)
+			map->arr[i][j] = M_EMPTY;
 }
 
 void
@@ -62,16 +62,19 @@ ReadMap(Map *map, char *file_name)
 {
     map->direction = 0;
     map->name = file_name;
-    // Sanwich file_name between maps/ and .txt
-    char file_path[30] = "maps/";
-    strcat(file_path, file_name);
-    strcat(file_path, ".txt");
-    // Check for missing file errors.
+	
+	/* I could use strcat but I'm just getting in the habit
+	 * of using this method because it's safer
+	 */
+	char file_path[200] = "maps/";
+	snprintf(file_path + strlen(file_path), sizeof(file_path) - strlen(file_path), "%s", file_name);
+	snprintf(file_path + strlen(file_path), sizeof(file_path) - strlen(file_path), "%s", ".txt");
+
     FILE *file_ptr = fopen(file_path, "r");
     if (file_ptr == NULL)
     {
-	printf("Error: Could not find file");
-	return;
+		printf("Error: Could not find file");
+		return;
     }
     // Read the file and write it to the map's array.
     int ch; // NOTE This is an int to handle EOF
@@ -79,21 +82,21 @@ ReadMap(Map *map, char *file_name)
     int y = 0;
     while ((ch = fgetc(file_ptr)) != EOF)
     {
-	if (ch == '\n')
-	{
-	    x = 0;
-	    y += 1;
-	    continue;
-	}
-	// For 'A' and up, delete the gap from ASCII 9 to A
-	if (ch >= 65)
-	    ch -= 7;
-	// Delete remaining 48 since ASCII 0 starts at 48
-	ch -= 48;
-	// Use this occassion to also hide the map initially.
-	map->revealed[y][x] = 0;
-	// Read the map code and increment x.
-	map->arr[y][x++] = ch;
+		if (ch == '\n')
+		{
+			x = 0;
+			y += 1;
+			continue;
+		}
+		// For 'A' and up, delete the gap from ASCII 9 to A
+		if (ch >= 65)
+			ch -= 7;
+		// Delete remaining 48 since ASCII 0 starts at 48
+		ch -= 48;
+		// Use this occassion to also hide the map initially.
+		map->revealed[y][x] = 0;
+		// Read the map code and increment x.
+		map->arr[y][x++] = ch;
     }
     fclose(file_ptr);
 }
@@ -109,8 +112,8 @@ RevealMap(int y, int x, int reveal_size, Map *map)
     int lower_bound = ((reveal_size + y) < 19) ? (y + reveal_size) : 19;
 
     for (int i = upper_bound; i <= lower_bound; ++i)
-	for (int j = leftward_bound; j <= rightward_bound; ++j)
-	    map->revealed[i][j] = 1;
+		for (int j = leftward_bound; j <= rightward_bound; ++j)
+			map->revealed[i][j] = 1;
 }
 
 void
@@ -126,73 +129,73 @@ void PrintMap(Map *map, int map_follows_player)
     // if this option is enabled
     int original_direction = map->direction;
     if (map_follows_player == 0)
-	while (map->direction != 0)
-	    TransposeMap(map, 'l');
+		while (map->direction != 0)
+			TransposeMap(map, 'l');
     // Move cursor to the start of the map's location
     int y = 2;
     int x = 78;
     for (int i = 0; i < (sizeof(map->arr) / sizeof(map->arr[0])); ++i)
     {
-	for (int j = 0; j < (sizeof(map->arr) / sizeof(map->arr[0])); ++j)
-	{
-	    // Skip unrevealed tiles (by advancing two chars).
-	    if (map->revealed[i][j] == 0) {
-		x += 2;
-		continue;
-	    }
-	    int map_tile = map->arr[i][j];
-	    switch (map_tile)
-	    {
-		case M_EMPTY:
-		    mvaddch(y, x++, '[');
-		    mvaddch(y, x++, ']'); // HACK Switch back to ' '
-		    break;
-		case M_PATH:
-		    mvaddch(y, x++, ' ');
-		    mvaddch(y, x++, ' ');
-		    break;
-		case M_PATH_SEEN:
-		    mvaddch(y, x++, '[');
-		    mvaddch(y, x++, ']');
-		    break;
-		case M_LEVER: // TODO Inquisite the entity list // Switch from /O to
-		    // \0
-		    mvaddch(y, x++, '/');
-		    mvaddch(y, x++, 'O');
-		    break;
-		case M_LOCKED_DOOR: // TODO add an unlocked state
-		    mvaddch(y, x++, 'L');
-		    mvaddch(y, x++, 'K');
-		    break;
-		case M_PLAYER: // TODO check for direction
-		    mvaddch(y, x++, 'd');
-		    mvaddch(y, x++, '!');
-		    break;
-		case M_STAIRS: // TODO Make entity // TODO Item that turns path into
-		    mvaddch(y, x++, 'z');
-		    mvaddch(y, x++, 'Z');
-		    break;
-		case M_BLOCKED:
-		    mvaddch(y, x++, ' ');
-		    mvaddch(y, x++, ' ');
-		    break;
-		case M_BLOCKED_SEEN:
-		    mvaddch(y, x++, 'X');
-		    mvaddch(y, x++, 'X');
-		    break;
-		default:
-		    mvaddch(y, x++, ' ');
-		    mvaddch(y, x++, ' ');
-		    break;
-	    }
-	}
-	// Go to the next layer of the map array.
-	++y;
-	// Return to the start of the map's draw area.
-	x = 78;
+		for (int j = 0; j < (sizeof(map->arr) / sizeof(map->arr[0])); ++j)
+		{
+			// Skip unrevealed tiles (by advancing two chars).
+			if (map->revealed[i][j] == 0) {
+				x += 2;
+				continue;
+			}
+			int map_tile = map->arr[i][j];
+			switch (map_tile)
+			{
+			case M_EMPTY:
+				mvaddch(y, x++, '[');
+				mvaddch(y, x++, ']'); // HACK Switch back to ' '
+				break;
+			case M_PATH:
+				mvaddch(y, x++, ' ');
+				mvaddch(y, x++, ' ');
+				break;
+			case M_PATH_SEEN:
+				mvaddch(y, x++, '[');
+				mvaddch(y, x++, ']');
+				break;
+			case M_LEVER: // TODO Inquisite the entity list // Switch from /O to
+				// \0
+				mvaddch(y, x++, '/');
+				mvaddch(y, x++, 'O');
+				break;
+			case M_LOCKED_DOOR: // TODO add an unlocked state
+				mvaddch(y, x++, 'L');
+				mvaddch(y, x++, 'K');
+				break;
+			case M_PLAYER: // TODO check for direction
+				mvaddch(y, x++, 'd');
+				mvaddch(y, x++, '!');
+				break;
+			case M_STAIRS: // TODO Make entity // TODO Item that turns path into
+				mvaddch(y, x++, 'z');
+				mvaddch(y, x++, 'Z');
+				break;
+			case M_BLOCKED:
+				mvaddch(y, x++, ' ');
+				mvaddch(y, x++, ' ');
+				break;
+			case M_BLOCKED_SEEN:
+				mvaddch(y, x++, 'X');
+				mvaddch(y, x++, 'X');
+				break;
+			default:
+				mvaddch(y, x++, ' ');
+				mvaddch(y, x++, ' ');
+				break;
+			}
+		}
+		// Go to the next layer of the map array.
+		++y;
+		// Return to the start of the map's draw area.
+		x = 78;
     }
     // Transpose back to original if map_follows_player = 1
     if (map_follows_player == 0)
-	while (map->direction != original_direction)
-		TransposeMap(map, 'l');
+		while (map->direction != original_direction)
+			TransposeMap(map, 'l');
 }
