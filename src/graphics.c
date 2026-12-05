@@ -3,9 +3,12 @@
 
 #include "graphics.h"
 
-void
-print_graphic(int y, int x, char *file_name)
-{
+/* just using for debugging
+ * call DEBUG_LINE++ every time to go to the next line */
+int DEBUG_Y = 51;
+int DEBUG_X = 50;
+
+void print_graphic(int y, int x, char *file_name) {
     int init_x = x;
 
     /* I could use strcat but I'm just getting in the habit

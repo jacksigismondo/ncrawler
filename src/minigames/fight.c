@@ -186,7 +186,7 @@ fight_start(int difficulty, int entities[], size_t entities_size)
 			}
 			break;
 		case 'q': // HACK
-			clear();
+			erase();
 			return;
 		default:
 			break;

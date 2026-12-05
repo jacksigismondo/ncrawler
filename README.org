@@ -1,6 +1,10 @@
 * !!! PHOTOSENSITIVITY WARNING !!!
 Just like any video game, there is a possibility that flashing lights or quick moving images could injure you if you're sensitive to that kind of thing. Additionally, due to the varied supply of graphical terminals and their various innerworkings, I can't promise that a version of the game that runs fine for me isn't a flickering mess for you.
 
+* Compile and build (in ncrawler root folder)
+~cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON~
+~cmake --build build~
+
 * Sources (most of the ASCII art)
 https://www.asciiart.eu/collections\\
 https://asciiart.website/browse.php\\

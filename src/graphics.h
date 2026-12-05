@@ -1,6 +1,10 @@
 #ifndef GRAPHICS_H
 #define GRAPHICS_H
 
+extern int DEBUG_Y;
+extern int DEBUG_X;
+
+
 // Take a (y,x) pair and print the filename found in graphics/
 // NEEDS TO USE MVADDCH!
 // Why?: It enables printing outside of the current frame.

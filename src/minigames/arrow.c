@@ -10,7 +10,7 @@ arrow_start(int difficulty)
 {
 	int ch;
 	halfdelay(1); // NOTE
-	clear();
+	erase();
 
 	struct runner runner = create_runner(100);
 
@@ -40,7 +40,7 @@ arrow_start(int difficulty)
 		switch (ch)
 		{
 		case 'q': // HACK to be removed
-			clear();
+			erase();
 			return;
 		case KEY_LEFT:
 			runner.graphic = "runner-left";
@@ -57,7 +57,7 @@ arrow_start(int difficulty)
 			break;
 		}
 	
-		clear();
+		erase();
 		print_graphic(runner.y, runner.x, runner.graphic);
 		print_graphic(50, 0, "floor-generic");
 		// Iterate for every arrow in the quiver

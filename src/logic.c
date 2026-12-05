@@ -1,207 +1,273 @@
 #include <ncurses.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "logic.h"
 #include "graphics.h"
-#include "map.h"
+#include "gameboard.h"
 
-int entity_count = 0;
-// TODO How to keep track of entities?
-// Just an empty array of entities 19x19
-
-// TODO Change to use malloc like map.
-Player
-create_player(int difficulty)
-{
-    Player player;
-    player.y = 8; // FIXME
-    player.x = 8;
-    player.direction = 0; // n e s w ; 0 1 2 3
-
-    if (difficulty == 0)
-    {
-		player.hp_max = 100;
-		player.hp = 100;
-    }
-    else
-    {
-		player.hp_max = 85;
-		player.hp = 85;
-    }
-    return player;
+/* get player coordinates from map
+ * if unable to, return -1, -1 */
+Coord get_player_coord(Map *map) {
+	for (int y = 0; y < MAP_SIZE; ++y)
+		for (int x = 0; x < MAP_SIZE; ++x)
+			if (map->tiles[y][x].type == T_PLAYER)
+				return (Coord){y, x};
+	/* this is would basically be error territory */
+	printf("Failed to get player coordinates");
+	exit(0);
 }
 
-void
-update_entities_from_map(Map *map, Player *player /* entities */)
-{
-	int map_size = sizeof(map->arr) / sizeof(map->arr[0]);
-	for (int y = 0; y < map_size; ++y)
-		for (int x = 0; x < map_size; ++x)
-			if (map->arr[y][x] == M_PLAYER) {
-				player->y = y;
-				player->x = x;
-			}
+/* returns a val if you moved or not
+ * NOTE consider making this agnostic to any tile,
+ * could work for a monster too
+ *
+ * FIXME rewrite elegantly
+ * Returns Coords of the moved tile???
+ * Take a coord
+ * start using coords everywhere, have functions take y and x in a coord so they can all return them
+ * TODO change to tracked_pos? like other function
+ */
+Coord move_tile(Coord tile_pos, Map *map, int key) {
+
+	Coord new;
+
+	switch (key) {
+	case KEY_UP:
+		/* FIXME tiles may not have the correct position values */
+		if (map->tiles[tile_pos.y - 1][tile_pos.x].type == T_PATH) {
+			/* copy player to the space, then make a new path tile */
+			memcpy(&map->tiles[tile_pos.y - 1][tile_pos.x], &map->tiles[tile_pos.y][tile_pos.x], sizeof(Tile));
+			Tile replacement = create_tile(tile_pos.y, tile_pos.x, T_PATH, 0, 0);
+			memcpy(&map->tiles[tile_pos.y][tile_pos.x], &replacement, sizeof(Tile));
+			
+			--tile_pos.y;
+			return tile_pos;
+		}
+		return tile_pos;
+		
+	case KEY_DOWN:
+		if (map->tiles[tile_pos.y + 1][tile_pos.x].type == T_PATH) {
+			/* copy player to the space, then make a new path tile */
+			memcpy(&map->tiles[tile_pos.y + 1][tile_pos.x], &map->tiles[tile_pos.y][tile_pos.x], sizeof(Tile));
+			Tile replacement = create_tile(tile_pos.y, tile_pos.x, T_PATH, 0, 0);
+			memcpy(&map->tiles[tile_pos.y][tile_pos.x], &replacement, sizeof(Tile));
+
+			++tile_pos.y;
+			return tile_pos;
+		}
+		return tile_pos;
+		
+	case KEY_LEFT: /* HACK nothing wrong but could be WAY cleaner */
+		map->tiles[tile_pos.y][tile_pos.x].unique.player.direction =
+			(map->tiles[tile_pos.y][tile_pos.x].unique.player.direction + 3) % 4;
+		
+		tile_pos = transpose_map(tile_pos, map, 'l');
+		return tile_pos;
+		
+	case KEY_RIGHT: /* HACK nothing wrong but could be WAY cleaner */
+		/* FIXME this works only for if the tile is a player */
+		map->tiles[tile_pos.y][tile_pos.x].unique.player.direction =
+			(map->tiles[tile_pos.y][tile_pos.x].unique.player.direction + 1) % 4;
+
+		tile_pos = transpose_map(tile_pos, map, 'r');
+		return tile_pos;
+		
+	default:
+		printf("Unknown key entered");
+		break;
+	}
+	return (Coord){-1, -1};
 }
 
-int
-move_player(Map *map, Player *player, int keypress)
-{
-	int moved = 0;
+/* NOTE function still calls player_y/x even though it now works from anywhere */
+void print_environment(Coord coord, Map *map) {
+	/* This is extremely hard to write in some systematic clear way
+	 * that I'm not just going to have to rework later.
+	 * I'm going to mark some functionality visually using
+	 * P for player, [] for paths and W for walls
+	 * i.e. []P would indicate there is logic checking
+	 * for a path left of the player */
 	
-    switch (keypress)
-	{
-    case KEY_UP:
-		if (map->arr[player->y - 1][player->x] == M_PATH)
-		{
-			map->arr[player->y][player->x] = M_PATH;
-			map->arr[player->y - 1][player->x] = M_PLAYER;
-			player->y -= 1;
-			moved = 1;
+	int player_y = coord.y;
+	int player_x = coord.x;
+	
+	/* TODO see if this can be removed */
+	for (int y = 1; y < 30; ++y) /* TODO make 120 a defined screen size */
+		for (int x = 0; x < 120; ++x)
+			mvaddch(y, x, ' ');
+	
+	/* booleans */
+	int wall = 0;
+	int arrow_left = 1;
+	int arrow_right = 1;
+	
+	/* W
+	 * P */
+	if (map->tiles[player_y - 1][player_x].type == T_WALL) {
+		print_graphic(3, 8, "wall-face");
+		
+		/*  W
+		 * WP */
+		if (map->tiles[player_y][player_x - 1].type == T_WALL) {
+			print_graphic(1, 2, "wall-left-1");
+			arrow_left = 0;
+			
+		/* WW
+		 *  P */
+		} else if (map->tiles[player_y - 1][player_x - 1].type == T_WALL) {
+			print_graphic(3, 2, "wall-face-left");
 		}
-		break;
-    case KEY_DOWN:
-		if (map->arr[player->y + 1][player->x] == M_PATH)
-		{
-			map->arr[player->y][player->x] = M_PATH;
-			map->arr[player->y + 1][player->x] = M_PLAYER;
-			player->y += 1;
-			moved = 1;
+		
+		/* W
+		 * PW */
+		if (map->tiles[player_y][player_x + 1].type == T_WALL) {
+			print_graphic(1, 68, "wall-right-1");
+			arrow_right = 0;
+
+		/* WW
+		 * P */
+		} else if (map->tiles[player_y - 1][player_x + 1].type == T_WALL) {
+			print_graphic(3, 68, "wall-face-right");
 		}
-		break;
-    case KEY_LEFT:
-		// % 4 keeps the number rotation within 0-3 for nesw
-		player->direction = (player->direction + 3) % 4;
-		transpose_map(map, 'l');
-		update_entities_from_map(map, player);
-		moved = 1;
-		break;
-    case KEY_RIGHT:
-		// % 4 keeps the number rotation within 0-3 for nesw
-		player->direction = (player->direction + 1) % 4;
-		transpose_map(map, 'r');
-		update_entities_from_map(map, player);
-		moved = 1;
-		break;
-    }
-    reveal_map(player->y, player->x, 2, map);
-    return moved;
-}
 
-void
-print_environment(Map *map, Player *player)
-{
-    // this is straight spaghetti nonsense and was accomplished basically by
-    // walking through the program and trial n error. ideally it would be done
-    // cleaner more systematically but drawing out ascii walls and corners while
-    // fitting them together like puzzle pieces takes too long for me to mess
-    // with this now
-    int w = 0;
-    // Clear the screen
-    for (int y = 0; y < 120; ++y)
-        for (int x = 0; x < 120; ++x)
-            mvaddch(y, x, ' ');
+		if (arrow_left)
+			print_graphic(23, 4, "arrow-direction-left");
+		if (arrow_right)
+			print_graphic(23, 64, "arrow-direction-right");
+		
+		/* Entire logic complete for W
+		 *                           P
+		 */
+		return;
 
-    int l_arrow = 1;
-    int r_arrow = 1;
+		/* W
+		 *
+		 * P */
+	} else if (player_y - 2 >= 0 && map->tiles[player_y - 2][player_x].type == T_WALL) {
+		wall = 1;
 
-    if (map->arr[player->y - 1][player->x] == M_EMPTY)
-    {
-        print_graphic(3, 8, "wall-face");
+	/* W
+	 *
+	 *
+	 * P */
+	} else if (player_y - 3 >= 0 && map->tiles[player_y - 3][player_x].type == T_WALL) {
+		print_graphic(8, 25, "wall-face-fore");
+	}
+	
+	print_graphic(20, 35, "arrow-direction-up");
 
-		if (map->arr[player->y][player->x - 1] == M_EMPTY)
-		{
-            print_graphic(1, 2, "wall-left-1");
-            l_arrow = 0;
-        }
-		else if (map->arr[player->y - 1][player->x - 1] == M_EMPTY)
-            print_graphic(3, 2, "wall-face-left");
+	/* Left side logic begins
+	 */
 
-		if (map->arr[player->y][player->x + 1] == M_EMPTY)
-		{
-            print_graphic(1, 68, "wall-right-1");
-            r_arrow = 0;
-        }
-		else if (map->arr[player->y - 1][player->x + 1] == M_EMPTY)
-            print_graphic(3, 68, "wall-face-right");
+	/* boolean */
+	int wall_left_fore = 0;
 
-        if (l_arrow == 1)
-            print_graphic(23, 4, "arrow-direction-left");
-        if (r_arrow == 1)
-            print_graphic(23, 64, "arrow-direction-right");
+	/* W
+	 * #
+	 *
+	 *  P
+	 */ 
+	if (player_y - 3 >= 0
+		&& map->tiles[player_y - 3][player_x - 1].type == T_WALL
+		&& map->tiles[player_y - 2][player_x - 1].type == T_PATH) {
+		print_graphic(8, 2, "wall-face-left-fore");
 
-        return;
-    }
-    else if (player->y - 2 >= 0
-			 && map->arr[player->y - 2][player->x] == M_EMPTY)
-        w = 1;
+	/* W
+	 * W
+	 *
+	 *  P */
+	} else if (player_y - 3 >= 0
+			   && map->tiles[player_y - 3][player_x - 1].type == T_WALL
+			   && map->tiles[player_y - 2][player_x - 1].type == T_WALL) {
+		print_graphic(6, 21, "wall-left-fore");
+		wall_left_fore = 1;
+	}
+	
+	/* W
+	 *  P */
+	if (map->tiles[player_y - 1][player_x - 1].type == T_WALL) {
+		print_graphic(3, 2, "wall-left-2");
 
-    else if (player->y - 3 >= 0
-			 && map->arr[player->y - 3][player->x] == M_EMPTY)
-        print_graphic(8, 25, "wall-face-fore");
+		/* W
+		 * W
+		 *  P */
+		if (map->tiles[player_y - 2][player_x - 1].type == T_WALL) {
+			print_graphic(6, 21, "wall-left-fore");
+		}
+	} else if (wall_left_fore) {
+		print_graphic(6, 2, "wall-left-corner");
+	}
 
-    print_graphic(20, 35, "arrow-direction-up");
+	/* WP */
+	if (map->tiles[player_y][player_x - 1].type == T_WALL) {
+		print_graphic(1, 2, "wall-left-1");
+	}
+		
+	/* Left side logic ends
+	 */
 
-    // LEFT SIDE
-    int wlf = 0;
+	/* Right side logic begins
+	 */
 
-    if (player->y - 3 >= 0 && map->arr[player->y - 3][player->x - 1] == M_EMPTY
-        && map->arr[player->y - 2][player->x - 1] != M_EMPTY)
-	    print_graphic(8, 2, "wall-face-left-fore");
-	    
-    else if (player->y - 3 >= 0
-			 && map->arr[player->y - 3][player->x - 1] == M_EMPTY
-			 && map->arr[player->y - 2][player->x - 1] == M_EMPTY)
-    {
-        print_graphic(6, 21, "wall-left-fore");
-        wlf = 1;
-    }
-    
-    if (map->arr[player->y - 1][player->x - 1] == M_EMPTY)
-    {
-        print_graphic(3, 2, "wall-left-2");
-        if (map->arr[player->y - 2][player->x - 1] == M_EMPTY)
-            print_graphic(6, 21, "wall-left-fore");
-    }
-    
-    else if (wlf)
-        print_graphic(6, 2, "wall-left-corner");
-    if (map->arr[player->y][player->x - 1] == M_EMPTY)
-        print_graphic(1, 2, "wall-left-1");
+	/* boolean */
+	int wall_right_fore = 0;
 
-    // END OF LEFT SIDE
+	/*   W
+	 *   #
+	 *
+	 *  P
+	 */ 
+	if (player_y - 3 >= 0
+		&& map->tiles[player_y - 3][player_x + 1].type == T_WALL
+		&& map->tiles[player_y - 2][player_x + 1].type == T_PATH) {
+		print_graphic(8, 50, "wall-face-right-fore");
 
-    // RIGHT SIDE
-    int wrf = 0;
+	/*   W
+	 *   W
+	 *
+	 *  P */
+	} else if (player_y - 3 >= 0
+			   && map->tiles[player_y - 3][player_x + 1].type == T_WALL
+			   && map->tiles[player_y - 2][player_x + 1].type == T_WALL) {
+		print_graphic(6, 50, "wall-right-fore");
+		wall_right_fore = 1;
+	}
+	
+	/*   W
+	 *  P */
+	if (map->tiles[player_y - 1][player_x + 1].type == T_WALL) {
+		print_graphic(3, 56, "wall-right-2");
 
-    if (player->y - 3 >= 0 && map->arr[player->y - 3][player->x + 1] == M_EMPTY
-		&& map->arr[player->y - 2][player->x + 1] != M_EMPTY)
-	    print_graphic(8, 50, "wall-face-right-fore");
+		/*   W
+		 *   W
+		 *  P */
+		if (map->tiles[player_y - 2][player_x + 1].type == T_WALL) {
+			print_graphic(6, 50, "wall-right-fore");
+		}
+	} else if (wall_right_fore) {
+		print_graphic(6, 56, "wall-right-corner");
+	}
 
-    else if (player->y - 3 >= 0
-			 && map->arr[player->y - 3][player->x + 1] == M_EMPTY
-			 && map->arr[player->y - 2][player->x + 1] == M_EMPTY)
-    {
-        print_graphic(6, 50, "wall-right-fore");
-        wrf = 1;
-    }
+	/* PW */
+	if (map->tiles[player_y][player_x + 1].type == T_WALL) {
+		print_graphic(1, 68, "wall-right-1");
+	}
 
-    if (map->arr[player->y - 1][player->x + 1] == M_EMPTY)
-    {
-        print_graphic(3, 56, "wall-right-2");
-        if (map->arr[player->y - 2][player->x + 1] == M_EMPTY)
-            print_graphic(6, 50, "wall-right-fore");
-    }
+	/* Right side logic ends
+	 */
 
-    else if (wrf)
-        print_graphic(6, 56, "wall-right-corner");
-    if (map->arr[player->y][player->x + 1] == M_EMPTY)
-        print_graphic(1, 68, "wall-right-1");
+	/* W
+	 * P
+	 */
+	if (wall)
+		print_graphic(6, 20, "wall");
 
-    // END OF RIGHT SIDE
+	/* #P */
+	if (map->tiles[player_y][player_x - 1].type == T_PATH)
+		print_graphic(23, 4, "arrow-direction-left");
 
-    if (w)
-        print_graphic(6, 20, "wall");
-    if (map->arr[player->y][player->x - 1] != M_EMPTY)
-        print_graphic(23, 4, "arrow-direction-left");
-    if (map->arr[player->y][player->x + 1] != M_EMPTY)
-        print_graphic(23, 64, "arrow-direction-right");
+	/* P# */
+	if (map->tiles[player_y][player_x + 1].type == T_PATH)
+		print_graphic(23, 64, "arrow-direction-right");
 }

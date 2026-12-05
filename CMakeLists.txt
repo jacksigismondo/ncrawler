@@ -21,8 +21,8 @@ add_executable(ncrawler
 		src/main.c
 		src/graphics.c
 		src/logic.c
-		src/map.c
-
+		src/gameboard.c
+		
 		src/minigames/arrow.c
 		src/minigames/fight.c)
 

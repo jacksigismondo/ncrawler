@@ -1,13 +1,7 @@
 #ifndef LOGIC_H
 #define LOGIC_H
 
-#include "map.h"
-
-// TODO Interact button that does something based on what the entity is
-
-
-// An entity is everything besides maybe the player and map spaces. It is keys,
-// enemies, levers, maybe even spots on the map
+#include "gameboard.h"
 
 typedef enum EntityCode
 {
@@ -31,22 +25,6 @@ typedef enum EntityType { // FIXME
 	E_KEY,
 } EntityType;
 
-typedef struct Player
-{
-
-	char name[15];
-	int hp;
-	int hp_max;
-	int difficulty;
-
-	int y;
-	int x;
-	int direction;
-
-	// TODO
-	// Armor (in strings and int array)
-} Player;
-
 typedef struct key // TODO remove
 {
 	int init_coord[2];
@@ -56,16 +34,14 @@ typedef struct key // TODO remove
 
 } Key;
 
-Player
-create_player(int difficulty);
+/* TODO see if needed */
+/* void update_entities_from_map(Map *map, Player *player /\* entities *\/); */
 
-void
-update_entities_from_map(Map *map, Player *player /* entities */);
+/* TODO change this to work with any tile, not just player */
+/* TODO probably just change this to the actual struct tile? */
+Coord move_tile(Coord tile, Map *map, int key);
 
-int
-move_player(Map *map, Player *player, int keypress);
-
-void
-print_environment(Map *map, Player *player);
+Coord get_player_coord(Map *map);
+void print_environment(Coord coord, Map *map);
 
 #endif // LOGIC_H
