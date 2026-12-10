@@ -9,25 +9,25 @@ int DEBUG_Y = 51;
 int DEBUG_X = 50;
 
 void print_graphic(int y, int x, char *file_name) {
-    int init_x = x;
+	int init_x = x;
 
-    /* I could use strcat but I'm just getting in the habit
+	/* I could use strcat but I'm just getting in the habit
 	 * of using this method because it's safer
 	 */
 	char file_path[200] = "graphics/";
 	snprintf(file_path + strlen(file_path), sizeof(file_path) - strlen(file_path), "%s", file_name);
 	snprintf(file_path + strlen(file_path), sizeof(file_path) - strlen(file_path), "%s", ".txt");
 
-    FILE *file_ptr = fopen(file_path, "r");
-    if (file_ptr == NULL)
-    {
+	FILE *file_ptr = fopen(file_path, "r");
+	if (file_ptr == NULL)
+	{
 		printf("Error: Could not find file");
 		return;
-    }
-    // Read the file char by char.
-    int ch; // NOTE This is an int to handle EOF.
-    while ((ch = fgetc(file_ptr)) != EOF)
-    {
+	}
+	// Read the file char by char.
+	int ch; // NOTE This is an int to handle EOF.
+	while ((ch = fgetc(file_ptr)) != EOF)
+	{
 		if (ch == '\n')
 		{
 			x = init_x;
@@ -35,17 +35,22 @@ void print_graphic(int y, int x, char *file_name) {
 		}
 		else
 			mvaddch(y, x++, ch);
-    }
-    fclose(file_ptr);
+	}
+	fclose(file_ptr);
+}
+
+/* TODO */
+void print_graphic_static(char *graphic) {
+	return;
 }
 
 void
 get_graphic_sizes(int *height, int *width, char *file_name)
 {
 	// Sandwich file_name with the folder and .txt
-    char file_path[200] = "graphics/";
-    strcat(file_path, file_name);
-    strcat(file_path, ".txt");
+	char file_path[200] = "graphics/";
+	strcat(file_path, file_name);
+	strcat(file_path, ".txt");
 	
 	FILE *fp = fopen(file_path, "r");
 	if (fp == NULL)
@@ -74,7 +79,7 @@ get_graphic_sizes(int *height, int *width, char *file_name)
 void
 print_border_dungeon()
 {
-    for (int x = 0; x < 120; ++x) {
+	for (int x = 0; x < 120; ++x) {
 		// Top bar
 		mvaddch(0, x, '|');
 		// Middle bar
@@ -91,10 +96,10 @@ print_border_dungeon()
 		mvaddch(28, x, '-');
 		// Bottom bar
 		mvaddch(50, x, '-');
-    }
+	}
 
-    for (int y = 1; y < 51; ++y)
-    {
+	for (int y = 1; y < 51; ++y)
+	{
 		// Left bar
 		mvaddch(y, 0, '-');
 		mvaddch(y, 1, '|');
@@ -117,16 +122,16 @@ print_border_dungeon()
 		// Right bar
 		mvaddch(y, 119, '-');
 		mvaddch(y, 120, '|');
-    }
-    // -.-
-    mvaddch(0, 120, '|');
+	}
+	// -.-
+	mvaddch(0, 120, '|');
 }
 
 void
 print_border()
 {
-    for (int x = 0; x < 120; ++x)
-    {
+	for (int x = 0; x < 120; ++x)
+	{
 		// Top bar
 		mvaddch(0, x, '|');
 		// Bottom bar
@@ -139,9 +144,9 @@ print_border()
 		mvaddch(0, x, '-');
 		// Bottom bar
 		mvaddch(50, x, '-');
-    }
-    for (int y = 1; y < 51; ++y)
-    {
+	}
+	for (int y = 1; y < 51; ++y)
+	{
 		// Left bar
 		mvaddch(y, 0, '-');
 		mvaddch(y, 1, '|');
@@ -158,7 +163,7 @@ print_border()
 		// Right bar
 		mvaddch(y, 119, '-');
 		mvaddch(y, 120, '|');
-    }
-    // -.-
-    mvaddch(0, 120, '|');
+	}
+	// -.-
+	mvaddch(0, 120, '|');
 }

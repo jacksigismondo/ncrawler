@@ -22,7 +22,8 @@ typedef struct TileCommon {
 	int revealed; // boolean
 	char *name;
 	char *description;
-	char *graphic;
+	char *graphic;				/* TODO change to graphic_map or remove bottom entirely */ 
+	char *graphic_dungeon;
 } TileCommon;
 
 /* definitions of all the available tiles
@@ -45,6 +46,18 @@ typedef struct Player {
 	/* TODO Armor, items, etc */
 } Player;
 
+typedef struct Lever {
+	int switched;
+	int acting_y;
+	int acting_x;
+} Lever;
+
+/* NOTE this will just transform into a path tile */
+typedef struct Door {
+	int shut;
+	int keyed;
+} Door;
+
 /* the enum list of all tiles
  * necessary for switch statements
  */
@@ -52,12 +65,16 @@ typedef enum {
 	T_WALL,
 	T_PATH,
 	T_PLAYER,
+	T_LEVER,
+	T_DOOR,
 } TileType;
 
 typedef union {
 	Wall wall;
 	Path path;
 	Player player;
+	Lever lever;
+	Door door;
 } TileUnique;
 
 typedef struct Tile {
@@ -83,5 +100,8 @@ void reveal_map(int y, int x, Map *map, int reveal_size);
 
 /* TODO rewrite with coord */
 Tile create_tile(int y, int x, TileType tile_type, int aux1, int aux2);
+
+Coord transpose_coord(Coord coord);
+Coord transpose_coord_north(Coord coord, int direction);
 
 #endif // MAP_H

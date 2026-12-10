@@ -3,6 +3,8 @@
 
 #include "gameboard.h"
 
+/* TODO remove dummy entity stuff */
+
 typedef enum EntityCode
 {
     E_SKULL,
@@ -43,5 +45,10 @@ Coord move_tile(Coord tile, Map *map, int key);
 
 Coord get_player_coord(Map *map);
 void print_environment(Coord coord, Map *map);
+
+/* wrapper function for tile interaction */
+void act_on_tile(int y, int x, Map *map);
+
+
 
 #endif // LOGIC_H

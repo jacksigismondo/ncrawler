@@ -12,7 +12,7 @@
 #include "minigames/arrow.h"
 #include "minigames/fight.h"
 
-/* TODO I DO NOT WANT TO TRANSCRIBE THE MAP, IT'S SILLY */
+#define toggle(x) ((x) = ((x) == 0) ? 1 : 0)
 
 int main(int argc, char *argv[]) {
 
@@ -43,6 +43,7 @@ int main(int argc, char *argv[]) {
 		clock_t start_time = clock();
 		DEBUG_Y = 51;			/* TODO screen_size + 1 */
 
+		/* This will eventually just be it's own function or file */
 		switch (ch) {
 		case KEY_UP:
 		case KEY_DOWN:
@@ -53,9 +54,8 @@ int main(int argc, char *argv[]) {
 			/* mvprintw(DEBUG_Y++, DEBUG_X, "player_pos.y is %d and player_pos.x is %d after move_tile", player_pos.y, player_pos.x); */
 			/* TODO consider making this on y change only */
 			if (player_pos.y != player_pos_prev.y || player_pos.x != player_pos_prev.x) {
-				
 				reveal_map(player_pos.y, player_pos.x, map, 2);
-				moved_this_loop = 1;
+				toggle(moved_this_loop);
 			}
 			break;
 
@@ -73,8 +73,13 @@ int main(int argc, char *argv[]) {
 			break;
 
 		case 's':
-			/* NOTE keeps value at 0 or 1 */
-			map_follows_player = abs(map_follows_player - 1);
+			/* map_follows_player = abs(map_follows_player - 1); */
+			toggle(map_follows_player);
+			break;
+
+		/* interact */
+		case ' ':
+			act_on_tile(player_pos.y - 1, player_pos.x, map);
 			break;
 
 		default:
@@ -92,7 +97,7 @@ int main(int argc, char *argv[]) {
 		clock_t end_time = clock();
 		double elapsed_time =
 			((double)(end_time - start_time) / CLOCKS_PER_SEC) * 1000.0;
-		/* mvprintw(51, 50, "Time to loop: %.3f ms\n", elapsed_time); */
+		/* mvprintw(DEBUG_Y++, DEBUG_X, "Time to loop: %.3f ms\n", elapsed_time); */
 	}
 	endwin();
 	return 0;

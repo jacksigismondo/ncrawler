@@ -38,6 +38,20 @@ void print_map(Map *map, int map_follows_player) {
 			transpose_map((Coord){-1, -1}, map, 'l');
 }
 
+Coord transpose_coord(Coord coord) {
+	
+	return (Coord){.y = MAP_SIZE - 1 - coord.x, coord.y};
+}
+
+Coord transpose_coord_north(Coord coord, int direction) {
+	
+	while (direction != NORTH) {
+		coord = transpose_coord(coord);
+		direction = (direction + 1) % (WEST + 1);
+	}
+	return coord;
+}
+
 /* NOTE tracked_tile returns the new tiles location */
 Coord transpose_map(Coord tracked_pos, Map *map, char direction) {
 
@@ -45,15 +59,18 @@ Coord transpose_map(Coord tracked_pos, Map *map, char direction) {
 	switch (direction) {
 	case 'l':
 		turns = 1;
-		map->direction = (map->direction + 1) % 4; /* FIXME should this be 4? isn't NORTH 3? */
+		/* keeps the direction confined to north, east, south, and west
+		 * 0, 1, 2 and 3 respectively
+		 */
+		map->direction = (map->direction + 1) % (WEST + 1);
 		break;
 	case 'b':
 		turns = 2;
-		map->direction = (map->direction + 2) % 4;
+		map->direction = (map->direction + 2) % (WEST + 1);
 		break;
 	case 'r':
 		turns = 3;
-		map->direction = (map->direction + 3) % 4;
+		map->direction = (map->direction + 3) % (WEST + 1);
 		break;
 	}
 	
@@ -70,6 +87,8 @@ Coord transpose_map(Coord tracked_pos, Map *map, char direction) {
 				/* HACK doesn't work without later logic
 				 * (subtracting by 19)
 				 * */
+				
+				/* NOTE FIXME  */
 				if (!tracked_transcribed && tracked_pos.y == y && tracked_pos.x == x) {
 					tracked_pos.y = MAP_SIZE - 1 - x;
 					tracked_pos.x = y;
@@ -134,6 +153,18 @@ Tile create_tile(int y, int x, TileType tile_type, int aux1, int aux2) {
 	case T_PLAYER:
 		tile.common.graphic = "#!";
 		break;
+
+	case T_LEVER:
+		tile.common.graphic = "\\-";
+		tile.unique.lever.switched = 0;
+		tile.unique.lever.acting_y = aux1;
+		tile.unique.lever.acting_x = aux2;
+		break;
+
+	case T_DOOR:
+		tile.common.graphic = "DD";
+		break;
+		
 
 	default:
 		break;
