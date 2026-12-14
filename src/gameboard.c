@@ -4,143 +4,76 @@
 #include <stdlib.h>
 
 #include "gameboard.h"
+#include "graphics.h"
 
+/* TODO change magic numbers to constants */
 void print_map(Map *map, int map_follows_player) {
 
-	/* Transpose back to North */
-	int original_direction = map->direction;
-	if (!map_follows_player)
-		while (map->direction != NORTH)
-			transpose_map((Coord){-1,-1}, map, 'l');
-
-	int screen_y = 2;			/* FIXME replace magic numbers */
+	int screen_y = 2;
 	int screen_x = 78;
+	
 	for (int y = 0; y < MAP_SIZE; ++y) {
 		for(int x = 0; x < MAP_SIZE; ++x) {
-			
-			Tile tile = map->tiles[y][x];
-			/* if (tile.common.revealed) */
 
-			/* 	switch (tile.type) { */
-			/* 	case T_WALL: */
-			/* if (tile.common.revealed) */
-			if (tile.common.revealed)
-				mvaddstr(screen_y, screen_x, tile.common.graphic);
-			
-			screen_x += 2;		/* TODO change to strlen graphic??? */
+			Tile *tile;
+			if (!map_follows_player) {
+				tile = &map->tiles[y][x];
+			} else {
+				tile = get_tile(y, x, map);
+			}
+
+			if (tile->common.revealed)
+				mvaddstr(screen_y, screen_x, tile->common.graphic);
+
+			screen_x += 2;
 		}
 		screen_x = 78;
 		screen_y += 1;
 	}
-	/* Transpose back to logic direction */
-	if (!map_follows_player)
-		while (map->direction != original_direction)
-			transpose_map((Coord){-1, -1}, map, 'l');
 }
 
 Coord transpose_coord(Coord coord) {
-	
 	return (Coord){.y = MAP_SIZE - 1 - coord.x, coord.y};
 }
 
 Coord transpose_coord_north(Coord coord, int direction) {
 	
 	while (direction != NORTH) {
+		
 		coord = transpose_coord(coord);
 		direction = (direction + 1) % (WEST + 1);
 	}
 	return coord;
 }
 
-/* NOTE tracked_tile returns the new tiles location */
-Coord transpose_map(Coord tracked_pos, Map *map, char direction) {
-
-	int turns;
-	switch (direction) {
-	case 'l':
-		turns = 1;
-		/* keeps the direction confined to north, east, south, and west
-		 * 0, 1, 2 and 3 respectively
-		 */
-		map->direction = (map->direction + 1) % (WEST + 1);
-		break;
-	case 'b':
-		turns = 2;
-		map->direction = (map->direction + 2) % (WEST + 1);
-		break;
-	case 'r':
-		turns = 3;
-		map->direction = (map->direction + 3) % (WEST + 1);
-		break;
-	}
-	
-	/* Transcribe the map array */
-	Tile new_tiles[MAP_SIZE][MAP_SIZE];
-	int tracked_transcribed = 0;
-
-	while (turns != 0) {
-		memcpy(new_tiles, map->tiles, MAP_SIZE * MAP_SIZE * sizeof(Tile));
-
-		for (int y = 0; y < MAP_SIZE; ++y) {
-			for (int x = 0; x < MAP_SIZE; ++x) {
-
-				/* HACK doesn't work without later logic
-				 * (subtracting by 19)
-				 * */
-				
-				/* NOTE FIXME  */
-				if (!tracked_transcribed && tracked_pos.y == y && tracked_pos.x == x) {
-					tracked_pos.y = MAP_SIZE - 1 - x;
-					tracked_pos.x = y;
-					tracked_transcribed = 1;
-				}
-
-				map->tiles[y][x] = new_tiles[MAP_SIZE - 1 - x][y];
-				/* TODO just check if it's a player tile and if so update tracked_pos */
-				/* TODO try not updating player_pos at all? */
-			}
-		}
-		tracked_transcribed = 0;
-		--turns;
-	}
-	/* HACK
-	 * I don't know why the logic in the loop doesn't work
-	 * but I noticed that subtracting each output from 19 (max index of map)
-	 * would give me the right result.
-	 * I would like to go back and try to understand later why the loop doesn't work
-	 */
-	tracked_pos.y = MAP_SIZE - 1 - tracked_pos.y;
-	tracked_pos.x = MAP_SIZE - 1 - tracked_pos.x;
-
-	return tracked_pos;
-}
-
-/* Reveal when moved? */
 void reveal_map(int y, int x, Map *map, int reveal_size) {
 
-	// Find how much of the array is safe to access vertically
+	// find how much of the array is safe to access vertically
 	int lower_bound = (reveal_size < y) ? (y - reveal_size) : 0; /* HACK */
 	int upper_bound = ((y + reveal_size) < MAP_SIZE - 1) ? (y + reveal_size) : MAP_SIZE - 1;
-	// Find how much of the array is safe to access horizontally
+	// find how much of the array is safe to access horizontally
 	int leftward_bound = (reveal_size < x) ? (x - reveal_size) : 0;
 	int rightward_bound = ((x + reveal_size) < MAP_SIZE - 1) ? (x + reveal_size) : MAP_SIZE - 1;
 
-	for (int y = lower_bound; y <= upper_bound; ++y)
-		for (int x = leftward_bound; x <= rightward_bound; ++x)
-			map->tiles[y][x].common.revealed = 1;
+	for (int y = lower_bound; y <= upper_bound; ++y) {
+		for (int x = leftward_bound; x <= rightward_bound; ++x) {
+			/* NOTE tiles can be accessed without creating a specific pointer */
+			get_tile(y, x, map)->common.revealed = 1;
+		}
+	}
 }
 
 Tile create_tile(int y, int x, TileType tile_type, int aux1, int aux2) {
-	/* FIXME created tiles aren't automatically revealed if close to player */
+	/* FIXME check if created tiles aren't automatically revealed if close to player */
 	Tile tile;
 	tile.type = tile_type;
 
-	/* Generic initialization */
+	/* generic initialization */
 	tile.common.y = y;
 	tile.common.x = x;
 	tile.common.revealed = 0;
 
-	/* Per type initialization */
+	/* per type initialization */
 	switch (tile.type) {
 	case T_WALL:
 		tile.common.graphic = "[]";
@@ -164,7 +97,6 @@ Tile create_tile(int y, int x, TileType tile_type, int aux1, int aux2) {
 	case T_DOOR:
 		tile.common.graphic = "DD";
 		break;
-		
 
 	default:
 		break;
@@ -178,6 +110,12 @@ void read_map(Map *map, char *file_name) {
 	map->direction = NORTH;
 	map->name = file_name;
 
+	for (int y = 0; y < MAP_SIZE; ++y) {
+		for (int x = 0; x < MAP_SIZE; ++x) {
+			map->mappings[y][x] = (Coord){y, x};
+		}
+	}
+	
 	char file_path[200] = "maps/";
 	snprintf(file_path + strlen(file_path), sizeof(file_path) - strlen(file_path), "%s", file_name);
 	snprintf(file_path + strlen(file_path), sizeof(file_path) - strlen(file_path), "%s", ".txt");
@@ -193,7 +131,7 @@ void read_map(Map *map, char *file_name) {
 	int ch, ch1, ch2, ch3, ch4;
 	for (int i = 0; (ch = fgetc(file_ptr)) != EOF; ++i) {
 
-		/* ch - 48 simply turns char '0' into int value 0 */
+		/* NOTE ch - 48 simply turns char '0' into int value 0 */
 		switch(i) {
 		case 0:
 			ch1 = ch - 48;
@@ -226,4 +164,27 @@ void read_map(Map *map, char *file_name) {
 		}
 	}
 	fclose(file_ptr);
+}
+
+/* TODO rename as transpose_mappings */
+void transpose_map(Map *map, int direction) {	
+
+	int turns = direction;
+	map->direction = (map->direction + direction) % (WEST + 1);
+
+	Coord mappings_copy[MAP_SIZE][MAP_SIZE];
+	while (turns) {
+		memcpy(mappings_copy, map->mappings, MAP_SIZE * MAP_SIZE * sizeof(Coord));
+
+		for (int y = 0; y < MAP_SIZE; ++y) {
+			for (int x = 0; x < MAP_SIZE; ++x) {
+				map->mappings[y][x] = mappings_copy[MAP_SIZE - 1 - x][y];
+			}
+		}
+		--turns;
+	}
+}
+
+Tile* get_tile(int y, int x, Map *map) {
+	return &map->tiles[map->mappings[y][x].y][map->mappings[y][x].x];
 }

@@ -3,8 +3,6 @@
 
 #include "graphics.h"
 
-/* just using for debugging
- * call DEBUG_LINE++ every time to go to the next line */
 int DEBUG_Y = 51;
 int DEBUG_X = 50;
 

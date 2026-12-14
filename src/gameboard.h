@@ -4,6 +4,10 @@
 /* both the y and x dimension */
 #define MAP_SIZE 20
 
+#define LOOP_THROUGH_MAP \
+for (int y = 0; y < MAP_SIZE; ++y) \
+	for (int x = 0; x < MAP_SIZE; ++x) \
+
 #define NORTH 0
 #define EAST  1
 #define SOUTH 2
@@ -22,7 +26,7 @@ typedef struct TileCommon {
 	int revealed; // boolean
 	char *name;
 	char *description;
-	char *graphic;				/* TODO change to graphic_map or remove bottom entirely */ 
+	char *graphic;				/* TODO change to graphic_map or remove bottom entirely */
 	char *graphic_dungeon;
 } TileCommon;
 
@@ -58,6 +62,13 @@ typedef struct Door {
 	int keyed;
 } Door;
 
+/* TODO
+ * skull
+ * skull projectile
+ * mouse
+ * spider
+ * key */
+
 /* the enum list of all tiles
  * necessary for switch statements
  */
@@ -85,6 +96,7 @@ typedef struct Tile {
 
 typedef struct Map {
 	Tile tiles[20][20];
+	Coord mappings[20][20];
 	int direction;
 	char *name;
 } Map;
@@ -93,15 +105,16 @@ void read_map(Map *map, char *file_name);
 
 void print_map(Map *map, int map_follows_player); /* TODO Send to graphics */
 
-Coord transpose_map(Coord tracked_coord, Map *map, char direction);
+void transpose_map(Map *map, int direction);
 
-/* TODO rewrite with coord */
 void reveal_map(int y, int x, Map *map, int reveal_size);
 
-/* TODO rewrite with coord */
 Tile create_tile(int y, int x, TileType tile_type, int aux1, int aux2);
 
 Coord transpose_coord(Coord coord);
+
 Coord transpose_coord_north(Coord coord, int direction);
+
+Tile* get_tile(int y, int x, Map *map);
 
 #endif // MAP_H
