@@ -97,7 +97,9 @@ void print_environment(int y, int x, Map *map) {
 			break;
 
 		case T_LEVER:
-			print_graphic(3, 8, "lever-face-1");
+			if (get_tile(y - 1, x, map)->unique.lever.switched) {
+				print_graphic(7, 26, "lever-face-2");
+			} else print_graphic(7, 20, "lever-face-1");
 			break;
 
 		default:
@@ -130,9 +132,9 @@ void print_environment(int y, int x, Map *map) {
 		}
 
 		if (arrow_left)
-			print_graphic(23, 4, "arrow-direction-left");
+			print_graphic(24, 4, "arrow-direction-left");
 		if (arrow_right)
-			print_graphic(23, 64, "arrow-direction-right");
+			print_graphic(24, 64, "arrow-direction-right");
 		
 		/* Entire logic complete for W
 		 *                           P
@@ -161,7 +163,9 @@ void print_environment(int y, int x, Map *map) {
 			break;
 
 		case T_LEVER:
-			print_graphic(8, 25, "lever-face-fore-1");
+			if (get_tile(y - 3, x, map)->unique.lever.switched) {
+				print_graphic(10, 33, "lever-face-fore-2");
+			} else print_graphic(10, 33, "lever-face-fore-1");
 			break;
 
 		default:
@@ -170,7 +174,7 @@ void print_environment(int y, int x, Map *map) {
 		}
 	}
 	
-	print_graphic(20, 35, "arrow-direction-up");
+	print_graphic(19, 35, "arrow-direction-up");
 
 	/* Left side logic begins
 	 */
@@ -288,7 +292,9 @@ void print_environment(int y, int x, Map *map) {
 			break;
 
 		case T_LEVER:
-			print_graphic(6, 20, "lever-1");
+			if (get_tile(y - 2, x, map)->unique.lever.switched) {
+				print_graphic(10, 31, "lever-2");
+			} else print_graphic(10, 31, "lever-1");
 			break;
 
 		default:
@@ -298,11 +304,11 @@ void print_environment(int y, int x, Map *map) {
 
 	/* #P */
 	if (get_tile(y, x - 1, map)->type == T_PATH)
-		print_graphic(23, 4, "arrow-direction-left");
+		print_graphic(24, 4, "arrow-direction-left");
 
 	/* P# */
 	if (get_tile(y, x + 1, map)->type == T_PATH)
-		print_graphic(23, 64, "arrow-direction-right");
+		print_graphic(24, 64, "arrow-direction-right");
 }
 
 void act_on_tile(int y, int x, Map *map) {

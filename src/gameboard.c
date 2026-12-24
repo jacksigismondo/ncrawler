@@ -6,6 +6,8 @@
 #include "gameboard.h"
 #include "graphics.h"
 
+
+
 /* TODO change magic numbers to constants */
 void print_map(Map *map, int map_follows_player) {
 
@@ -49,7 +51,7 @@ Coord transpose_coord_north(Coord coord, int direction) {
 void reveal_map(int y, int x, Map *map, int reveal_size) {
 
 	// find how much of the array is safe to access vertically
-	int lower_bound = (reveal_size < y) ? (y - reveal_size) : 0; /* HACK */
+	int lower_bound = (reveal_size < y) ? (y - reveal_size) : 0;
 	int upper_bound = ((y + reveal_size) < MAP_SIZE - 1) ? (y + reveal_size) : MAP_SIZE - 1;
 	// find how much of the array is safe to access horizontally
 	int leftward_bound = (reveal_size < x) ? (x - reveal_size) : 0;
@@ -57,7 +59,7 @@ void reveal_map(int y, int x, Map *map, int reveal_size) {
 
 	for (int y = lower_bound; y <= upper_bound; ++y) {
 		for (int x = leftward_bound; x <= rightward_bound; ++x) {
-			/* NOTE tiles can be accessed without creating a specific pointer */
+			/* NOTE tiles can be accessed without creating a specific pointer like this */
 			get_tile(y, x, map)->common.revealed = 1;
 		}
 	}
@@ -110,11 +112,13 @@ void read_map(Map *map, char *file_name) {
 	map->direction = NORTH;
 	map->name = file_name;
 
-	for (int y = 0; y < MAP_SIZE; ++y) {
-		for (int x = 0; x < MAP_SIZE; ++x) {
-			map->mappings[y][x] = (Coord){y, x};
-		}
-	}
+	FOR_MAP(map->mappings[y][x] = (Coord){y, x};);
+
+	/* for (int y = 0; y < MAP_SIZE; ++y) { */
+	/* 	for (int x = 0; x < MAP_SIZE; ++x) { */
+	/* 		map->mappings[y][x] = (Coord){y, x}; */
+	/* 	} */
+	/* } */
 	
 	char file_path[200] = "maps/";
 	snprintf(file_path + strlen(file_path), sizeof(file_path) - strlen(file_path), "%s", file_name);

@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* TODO see if you move includes to .h???? */
+
 #include "fight.h"
 #include "graphics.h"
 #include "logic.h"

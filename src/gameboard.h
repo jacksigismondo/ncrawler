@@ -1,12 +1,15 @@
 #ifndef MAP_H
 #define MAP_H
 
+#define FOR_MAP(...)							\
+	for (int y = 0; y < MAP_SIZE; ++y) {		\
+		for (int x = 0; x < MAP_SIZE; ++x) {	\
+			__VA_ARGS__							\
+				}								\
+	}											
+
 /* both the y and x dimension */
 #define MAP_SIZE 20
-
-#define LOOP_THROUGH_MAP \
-for (int y = 0; y < MAP_SIZE; ++y) \
-	for (int x = 0; x < MAP_SIZE; ++x) \
 
 #define NORTH 0
 #define EAST  1

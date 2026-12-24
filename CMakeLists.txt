@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 4.0)
 project(ncrawler LANGUAGES C)
 
 set(CMAKE_C_STANDARD 99)
@@ -24,7 +24,8 @@ add_executable(ncrawler
 		src/gameboard.c
 		
 		src/minigames/arrow.c
-		src/minigames/fight.c)
+		src/minigames/fight.c
+		src/minigames/jump.c)
 
 file(COPY
 	"${CMAKE_SOURCE_DIR}/maps"
