@@ -2,6 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 
+/* windows/unix */
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -10,271 +11,202 @@
 
 #include "graphics.h"
 
+/* TODO queue graphics to load then print them */
+
 int SCREEN_Y = 50;
 int SCREEN_X = 120;
 
 int DEBUG_Y = (50 / 2) + 1;
 int DEBUG_X = (120 / 2) + 1;
 
-/* TODO remove */
-/* void erase_outside_border() { */
-	
-/* 	for (int y = 0; y < SCREEN_Y + 1; ++y) { */
-/* 		for (int x = SCREEN_X + 1; x < SCREEN_X * 2; ++x) { */
-/* 			mvaddch(y, x, ' '); */
-/* 		} */
-/* 	} */
-/* } */
+Graphic **GRAPHICS = NULL;
+size_t GRAPHICS_SIZE = 0;
 
-/* TODO remove */
-/* CAPITALIZE THE NAMES AS THEY'RE SIMILAR TO ENUMS */
-/* void init_graphics() { */
-/* 	INIT_GRAPHIC(RAT, "jump/rat"); */
-/* } */
+void flush_graphics() {
+	/* HACK */
+	/* TODO actually flush graphics and free memory */
+	GRAPHICS_SIZE = 0;
+}
 
-void dir(char *file_path) {
+
+/* NOTE IF A .TXT FILE STARTS WITH BLANK LINES IT WILL ERROR! I DON'T KNOW WHY! */
+void load_graphics(char* directory) {
+
+	/* TODO add windows support */
 	#ifdef _WIN32
-	printf("You are running a windows machine");
 	
 	#else
-	printf("You are running a linux machine");
-	DIR *dir = opendir(".");
-
+	
+	char directory_path[256];
+	snprintf(directory_path, sizeof(directory_path), "graphics/%s/", directory);
+	DIR *dir = opendir(directory_path);
 	if (!dir) {
 		perror("Could not open directory");
-		return;
 	}
+	
+	struct dirent *entry;
+	int file_count = 0;
+	int filler_count = 0;		/* . & .. */
+	Graphic *current_graphic;
 
-	struct dirent *dir_entry;
+	while ((entry = readdir(dir)) != NULL) {
+		/* ignoring . & .. */
+		if (filler_count < 2) {
+			++filler_count;
+		} else {
+			++file_count;
+			
+			/* increase graphics allotment by 1 */
+			GRAPHICS = realloc(GRAPHICS, (file_count + GRAPHICS_SIZE) * sizeof(Graphic *));
+			GRAPHICS[file_count + GRAPHICS_SIZE - 1] = malloc(sizeof(Graphic));
 
-	while ((dir_entry = readdir(dir)) != NULL) {
-		printf("%s\n", dir_entry->d_name);
+			char file_path[256];
+			snprintf(file_path, sizeof(file_path), "graphics/%s/%s", directory, entry->d_name);
+			*GRAPHICS[file_count + GRAPHICS_SIZE - 1] = read_graphic(file_path);
+
+			/* remove ext by replacing . with '\0' in entry->d_name */
+			char *extension = strrchr(entry->d_name, '.');
+			if (extension != NULL) {
+				*extension = '\0';
+			}
+
+			/* name the graphic for reference in functions */
+			GRAPHICS[file_count + GRAPHICS_SIZE - 1]->name = malloc(strlen(entry->d_name) + 1); /* NOTE added +1 */
+			strcpy(GRAPHICS[file_count + GRAPHICS_SIZE - 1]->name, entry->d_name);
+		}
 	}
-
+	/* NOTE null terminated for use in loops */
+	GRAPHICS = realloc(GRAPHICS, (file_count + GRAPHICS_SIZE + 1) * sizeof(Graphic *));
+	GRAPHICS[file_count + GRAPHICS_SIZE] = NULL;
+	/* NOTE TODO check + gsize if not remove */
 	closedir(dir);
+
+	/* append total number of graphics */
+	GRAPHICS_SIZE += file_count;
 	
 	#endif
-	return;
 }
-	
-Graphic read_graphic(char *file_name) { /* TODO make not void */
-	
-	char file_path[200] = "graphics/";
-	snprintf(file_path + strlen(file_path), sizeof(file_path) - strlen(file_path), "%s", file_name);
-	snprintf(file_path + strlen(file_path), sizeof(file_path) - strlen(file_path), "%s", ".txt");
+
+void pg(Graphic **g) {
+	printf("reached!\n");
+
+	for (int i = 0; i < GRAPHICS_SIZE; ++i) {
+		printf("%s\n", g[i]->name);
+	}
+}
+
+Graphic read_graphic(char *file_path) { /* TODO make not void */
 
 	FILE *file_ptr = fopen(file_path, "r");
-	if (file_ptr == NULL)
-	{
-		printf("Error: Could not find file %s", file_name);
+	
+	if (file_ptr == NULL) {
+		printf("Error: Could not find file %s", file_path);
 		exit(1);
 	}
-	// make temporary arrays and free them if unneccessary then allocate to each
-
-	char lines[SCREEN_Y - 2][SCREEN_X - 4 + 1];
-	int line_widths[SCREEN_Y - 2]; /* TODO make size_t? */
-
-	int ch;
+	// reading into a temp array
+	/* char lines[SCREEN_Y - 2][SCREEN_X - 4 + 1]; HACK expand to print the border */
+	char lines[SCREEN_Y + 2][SCREEN_X + 4 + 1];
+	
 	int y = 0;
 	int x = 0;
-	int width = 0;
-	int height = 0;
+	int x_max = 0;
+	int ch;
 	while ((ch = fgetc(file_ptr)) != EOF) {
 		
 		if (ch == '\n') {
-			/* finding max width */
-			if (x > width) width = x;
-			
-			line_widths[y] = x + 1;
+			/* finding max x_max */
+			if (x > x_max) x_max = x;
+			/* replace '\n' with '\0' */
+			lines[y][x++] = '\0';
 			x = 0;
-			y += 1;
-			continue; 				/* NOTE remove to add back newline chars */
+			++y;
+			
 		} else {
-			lines[y][x++] = ch;	/* TODO See if this actually records the char and not an int */
+			lines[y][x++] = ch;
 		}
 	}
-
-	// because indexes start at 0
-	height = y + 1;
-	width += 1;
+	/* because indexes start at 0 */
+	/* TODO x_max -= 1; see if this actually needs to be incremented */
+	/* NOTE no longer ++y, extra newline will overdo it */
 	
-	/* TODO just write the contents of the actual string */
-
 	Graphic graphic = {
-		.height = height,
-		.width = width,
-		.contents = malloc(height * sizeof(char *))
+		.height = y,
+		.width = x_max,
+		.contents = malloc(y * sizeof(char *))
 	};
-
-	for (int i = 0; i < height; ++i) {
-		/* NOTE + 1 for the '\0' */
-		graphic.contents[i] = malloc(line_widths[i] + 1);
-		memcpy(graphic.contents[i], lines[i], line_widths[i] + 1);
+	for (int i = 0; i < y; ++i) {
+		/* +1 for the '\0' */
+		/* replaced '\n' with '\0' so strlen uses the same space */
+		graphic.contents[i] = malloc(strlen(lines[i]) + 1);
+		/* TODO change to snprintf because it's safer? */
+		strcpy(graphic.contents[i], lines[i]);
 	}
 	return graphic;
 }
 
-void print_read_graphic(int y, int x, Graphic graphic) {
+void print_graphic(int y, int x, char* name) {
 
-	for (int i = 0; i < graphic.height; ++i) {
-		mvaddstr(y + i, x, graphic.contents[i]);
-	}
-}
-
-
-void print_graphic(int y, int x, char *file_name) {
-	int init_x = x;
-
-	/* I could use strcat but I'm just getting in the habit
-	 * of using this method because it's safer
-	 */
-	char file_path[200] = "graphics/";
-	snprintf(file_path + strlen(file_path), sizeof(file_path) - strlen(file_path), "%s", file_name);
-	snprintf(file_path + strlen(file_path), sizeof(file_path) - strlen(file_path), "%s", ".txt");
-
-	FILE *file_ptr = fopen(file_path, "r");
-	if (file_ptr == NULL)
-	{
-		printf("Error: Could not find file");
-		return;
-	}
-	// Read the file char by char.
-	int ch; // NOTE This is an int to handle EOF.
-	while ((ch = fgetc(file_ptr)) != EOF)
-	{
-		if (ch == '\n')
-		{
-			x = init_x;
-			y += 1;
-		} else if (x < SCREEN_X) { // don't print out of bounds
-			mvaddch(y, x++, ch);
+	Graphic *graphic = NULL;
+	/* find */
+	for (int i = 0; i < GRAPHICS_SIZE; ++i) {
+		if (!strcmp(GRAPHICS[i]->name, name)) {
+			graphic = GRAPHICS[i];
 		}
 	}
-	fclose(file_ptr);
-}
+	if (graphic == NULL) {
+		printf("ERROR: graphic %s not found!", name);
+		exit(1);
+	} else if (!strcmp(graphic->name, "border-base") || !strcmp(graphic->name, "border-dungeon")) {
+		/* special edge case for borders */
+		for (int i = 0; i < graphic->height; ++i) {
+			mvaddstr(i, 0, graphic->contents[i]) ;
+		}
+		return;
+	}
 
-/* TODO */
-void print_graphic_static(char *graphic) {
-	return;
-}
+	/* out of bounds -x logic */
+	int x_diff_1 = 0;
+	if (x < 0) {
+		x_diff_1= -1 * x;
+		x = 0;		
+	}
 
-void
-get_graphic_sizes(int *height, int *width, char *file_name)
-{
-	// Sandwich file_name with the folder and .txt
-	char file_path[200] = "graphics/";
-	strcat(file_path, file_name);
-	strcat(file_path, ".txt");
+	int x_diff_2 = 0;
+	if ((graphic->width + x) > SCREEN_X) {
+		x_diff_2 = -1 * (SCREEN_X - (graphic->width + x));
+	}
 	
-	FILE *fp = fopen(file_path, "r");
-	if (fp == NULL)
-		return;
-
-	int ch;
-	*height = 0; // NOTE
-	*width = 0;
-	int max_width = 0;
-
-	while ((ch = fgetc(fp)) != EOF)
-	{
-		if (ch == '\n')
-		{
-			*height += 1;
-			if (*width > max_width)
-				max_width = *width;
-			*width = 0;
-		}
-		else
-			*width += 1;
+	/* out of bounds -y logic TODO */
+	int y_diff_1 = 0;
+	if (y < 0) {
+		y_diff_1 = -1 * y;
 	}
-	*width = max_width;
+
+	/* out of bounds +y logic */
+	int y_diff_2 = 0;	
+	if (y + graphic->height > SCREEN_Y) {
+		y_diff_2 = (y+graphic->height) - SCREEN_Y;
+	}
+
+	/* print */
+	for (int i = y_diff_1; i < graphic->height - y_diff_2; ++i) {
+		if (x + graphic->width > SCREEN_X) {
+			/* NOTE .* prints number of characters [*] */
+			mvprintw(y + i, x, "%.*s", (int)strlen(graphic->contents[i]) - x_diff_2, graphic->contents[i]);
+		} else {
+			mvaddstr(y + i, x, graphic->contents[i] + x_diff_1);
+		}
+	}
 }
 
+/* HACK consider getting rid of these functions */
+void print_border() {
+	/* TODO check to see if graphics are loaded */
+	print_graphic(0, 0, "border-base");
+}	
+
+/* HACK consider getting rid of these functions */
 void print_border_dungeon() {
-	for (int x = 0; x < 120; ++x) {
-		// Top bar
-		mvaddch(0, x, '|');
-		// Middle bar
-		mvaddch(29, x, '|');
-		// Bottom bar
-		mvaddch(50, x, '|');
-
-		// Advance the cursor.
-		x += 1;
-
-		// Top bar
-		mvaddch(0, x, '-');
-		// Middle bar
-		mvaddch(29, x, '-');
-		// Bottom bar
-		mvaddch(50, x, '-');
-	}
-	for (int y = 1; y < 51; ++y) {
-		// Left bar
-		mvaddch(y, 0, '-');
-		mvaddch(y, 1, '|');
-		// Middle bar
-		mvaddch(y, 75, '|');
-		mvaddch(y, 76, '-');
-		// Right bar
-		mvaddch(y, 119, '|');
-		mvaddch(y, 120, '-');
-
-		// Advance the cursor.
-		y += 1;
-
-		// Left bar
-		mvaddch(y, 0, '|');
-		mvaddch(y, 1, '-');
-		// Middle bar
-		mvaddch(y, 75, '-');
-		mvaddch(y, 76, '|');
-		// Right bar
-		mvaddch(y, 119, '-');
-		mvaddch(y, 120, '|');
-	}
-	// -.-
-	mvaddch(0, 120, '|');
-	mvprintw(28, 50, "This is 28");
-}
-
-void
-print_border()
-{
-	for (int x = 0; x < 120; ++x)
-	{
-		// Top bar
-		mvaddch(0, x, '|');
-		// Bottom bar
-		mvaddch(50, x, '|');
-
-		// Advance the cursor
-		x += 1;
-
-		// Top bar
-		mvaddch(0, x, '-');
-		// Bottom bar
-		mvaddch(50, x, '-');
-	}
-	for (int y = 1; y < 51; ++y)
-	{
-		// Left bar
-		mvaddch(y, 0, '-');
-		mvaddch(y, 1, '|');
-		// Right bar
-		mvaddch(y, 119, '|');
-		mvaddch(y, 120, '-');
-	
-		// Advance the cursor.
-		y += 1;
-	
-		// Left bar
-		mvaddch(y, 0, '|');
-		mvaddch(y, 1, '-');
-		// Right bar
-		mvaddch(y, 119, '-');
-		mvaddch(y, 120, '|');
-	}
-	// -.-
-	mvaddch(0, 120, '|');
+	/* TODO check to see if graphics are loaded */
+	print_graphic(0, 0, "border-dungeon");
 }

@@ -12,7 +12,9 @@ int jump_start(int dodgeables_count) {
 	erase();
 	halfdelay(1);
 
-	char* run_cycles[] = {"jump/run-1", "jump/run-2", "jump/run-3"};
+	load_graphics("jump");
+
+	char* run_cycles[] = {"run-1", "run-2", "run-3"};
 	Runner runner = {.run_cycle = 0, .lane = 0};
 
 	/* 0 is an upper obstacle, 1 is lower */
@@ -28,19 +30,19 @@ int jump_start(int dodgeables_count) {
 		}
 
 		if ((rand() + 1) % 2) {
-			dodgeables_graphics[i] = "jump/rat";
+			dodgeables_graphics[i] = "rat";
 		} else {
-			dodgeables_graphics[i] = "jump/snake";
+			dodgeables_graphics[i] = "snake";
 		}
 
-		int g;
-		g = (rand() + 1) % 3;
-		if (g == 2) {
-			background_graphics[i] = "jump/background-3";
-		} else if (g == 1) {
-			background_graphics[i] = "jump/background-2";
-		} else if (g == 0) {
-			background_graphics[i] = "jump/background-1";
+		int background;
+		background = (rand() + 1) % 3;
+		if (background == 2) {
+			background_graphics[i] = "background-3";
+		} else if (background == 1) {
+			background_graphics[i] = "background-2";
+		} else if (background == 0) {
+			background_graphics[i] = "background-1";
 		}
 	}
 
@@ -50,8 +52,10 @@ int jump_start(int dodgeables_count) {
 	int ch;
 	while ((ch = getch()) != 'q') {
 		erase();
-		DEBUG_Y = SCREEN_Y - 1;
-
+		DEBUG_Y = SCREEN_Y - 1;	/* TODO find a better way to reset this, maybe in the DEBUG macro? */
+		
+		print_border();
+		
 		switch (ch) {
 			
 		case KEY_UP:
@@ -62,8 +66,6 @@ int jump_start(int dodgeables_count) {
 			break;
 			
 		}
-
-		
 
 		background_x -= 3;
 
@@ -77,15 +79,27 @@ int jump_start(int dodgeables_count) {
 
 		runner.run_cycle = (runner.run_cycle + 1) % 3;
 		if (runner.lane) {
+			/* print_graphic(37, 15, run_cycles[runner.run_cycle]); */
 			print_graphic(37, 15, run_cycles[runner.run_cycle]);
+			refresh();
+			
 		} else {
+			/* print_graphic(44, 15, run_cycles[runner.run_cycle]); */
 			print_graphic(44, 15, run_cycles[runner.run_cycle]);
+			refresh();
 		}
 
 		DEBUG("%d iterations", iter++);
-		print_border();
+		
+		/* HACK */
+		print_graphic(0, 20, "rat");
+		print_graphic(48, 20, "rat");
+		print_graphic(20, -10, "rat");
+		print_graphic(30, 100, "rat");
 		refresh();
 		++iter;
 	}
 	erase();
+	/* HACK */
+	return 1;
 }

@@ -223,10 +223,10 @@ void print_environment(int y, int x, Map *map) {
 		print_graphic(1, 2, "wall-left-1");
 	}
 		
-	/* Left side logic ends
+	/* left side logic ends
 	 */
 
-	/* Right side logic begins
+	/* right side logic begins
 	 */
 
 	/* boolean */
@@ -284,7 +284,7 @@ void print_environment(int y, int x, Map *map) {
 		switch (get_tile(y - 2, x, map)->type) {
 			
 		case T_WALL:
-			print_graphic(6, 20, "wall");
+			print_graphic(6, 20, "wall"); /* 20 originally HACK */
 			break;
 
 		case T_DOOR:
@@ -318,7 +318,6 @@ void act_on_tile(int y, int x, Map *map) {
 	switch (tile->type) {
 
 	case T_LEVER:
-		/* FIXME split that long line up */
 		Coord acting_coord = {tile->unique.lever.acting_y, tile->unique.lever.acting_x};
 		acting_coord = transpose_coord_north(acting_coord, map->direction);
 		act_on_tile(acting_coord.y, acting_coord.x, map);
